@@ -1,13 +1,3 @@
-# -*- coding: utf-8 -*-
-"""
-SmartStock — Simulateur Interactif IoT (ESP32 + FSR402)
-Responsable : Manadi Tasnime (IoT / MQTT)
-
-Ce script simule le comportement physique de l'étagère connectée :
-- Émission de pesées en temps réel sur le Broker MQTT Mosquitto
-- Menu interactif pour ajouter/retirer des articles et déclencher des alertes
-- Format JSON 100% conforme au contrat docs/MQTT_DATA_CONTRACT.md
-"""
 
 import sys
 import json
@@ -23,32 +13,25 @@ except ImportError:
     print("=" * 60)
     sys.exit(1)
 
-# ==============================================================================
-# CONFIGURATION PAR DÉFAUT
-# ==============================================================================
-BROKER_HOST = "localhost"   # Remplacez par "broker.emqx.io" si vous n'avez pas encore Docker
+
+BROKER_HOST = "localhost"   
 BROKER_PORT = 1883
 TENANT_ID = "company_alpha"
 CAPTEUR_ID = "SHELF-ESP32-01"
 TOPIC = f"smartstock/{TENANT_ID}/shelves/{CAPTEUR_ID}/weight"
 
-# Paramètres physiques de l'étagère
 TARE_WEIGHT = 100.0         # Poids du bac vide en grammes
 UNIT_WEIGHT = 20.0          # Poids d'un article unitaire en grammes
 INITIAL_ITEMS = 20          # 20 articles au départ (400g net, 500g brut)
 ALERT_THRESHOLD_ITEMS = 5   # Seuil critique (<= 5 articles)
 
-# ==============================================================================
-# INITIALISATION DU CLIENT MQTT
-# ==============================================================================
+
 try:
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="SmartStock-Interactive-Simulator")
 except AttributeError:
     client = mqtt.Client(client_id="SmartStock-Interactive-Simulator")
 
-# ==============================================================================
-# CLASSE DE GESTION DU STOCK PHYSIQUE SIMULÉ
-# ==============================================================================
+
 class VirtualShelf:
     def __init__(self, items=INITIAL_ITEMS, tare=TARE_WEIGHT, unit_w=UNIT_WEIGHT):
         self.items = items
@@ -100,9 +83,7 @@ class VirtualShelf:
             "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         }
 
-# ==============================================================================
-# FONCTIONS D'AFFICHAGE ET PUBLICATION
-# ==============================================================================
+
 def publish_reading(shelf):
     payload = shelf.generate_payload()
     payload_str = json.dumps(payload)
@@ -118,7 +99,7 @@ def display_dashboard(shelf):
     net_w = shelf.get_net_weight()
     gross_w = shelf.get_gross_weight()
     
-    # Indicateur visuel d'alerte
+    
     if shelf.items <= ALERT_THRESHOLD_ITEMS and not shelf.force_error and not shelf.force_overload:
         alert_badge = "\033[91m[!! ALERTE SEUIL BAS !!]\033[0m"
     elif shelf.force_overload:
@@ -147,9 +128,6 @@ def display_dashboard(shelf):
     print("  [Q] Quitter")
     print("=" * 65)
 
-# ==============================================================================
-# POINT D'ENTRÉE PRINCIPAL
-# ==============================================================================
 def main():
     global BROKER_HOST, BROKER_PORT
 
@@ -172,7 +150,7 @@ def main():
 
     shelf = VirtualShelf()
     
-    # Émission initiale
+   
     publish_reading(shelf)
 
     while True:
