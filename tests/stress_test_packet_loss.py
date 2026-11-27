@@ -1,14 +1,3 @@
-# -*- coding: utf-8 -*-
-"""
-SmartStock — Test d'Étanchéité et de Perte de Paquets MQTT (Sprint 2)
-Responsable : Manadi Tasnime (IoT / MQTT)
-
-Ce script teste la robustesse de la chaîne de transmission MQTT :
-- Émet 100 messages à haute fréquence (intervalle de 20ms)
-- Vérifie la réception en temps réel par un client écouteur
-- Calcule le taux exact de perte de paquets et le débit (msg/s)
-- Valide le critère de fiabilité industrielle pour le Livrable L6 & L2
-"""
 
 import sys
 import json
@@ -25,7 +14,7 @@ BROKER_HOST = "localhost"
 BROKER_PORT = 1883
 TEST_TOPIC = "smartstock/stress_test/shelves/SHELF-TEST/weight"
 NUM_MESSAGES = 100
-SEND_INTERVAL = 0.02  # 20 millisecondes (haute fréquence : 50 msg/sec)
+SEND_INTERVAL = 0.02 
 
 received_packets = set()
 start_time = None
@@ -52,7 +41,7 @@ def main():
     if custom_host:
         BROKER_HOST = custom_host
 
-    # Client récepteur
+
     try:
         sub_client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="Stress-Subscriber")
         pub_client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="Stress-Publisher")
@@ -90,7 +79,6 @@ def main():
         pub_client.publish(TEST_TOPIC, json.dumps(payload), qos=1)
         time.sleep(SEND_INTERVAL)
 
-    # Laisser le temps à tous les paquets d'arriver
     time.sleep(1.5)
     end_time = time.time()
 
@@ -99,7 +87,7 @@ def main():
     sub_client.disconnect()
     pub_client.disconnect()
 
-    # Analyse des résultats
+   
     received_count = len(received_packets)
     lost_count = NUM_MESSAGES - received_count
     loss_rate = (lost_count / NUM_MESSAGES) * 100.0
