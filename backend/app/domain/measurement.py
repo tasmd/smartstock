@@ -88,6 +88,9 @@ def estimate_quantity(
         return Estimate("negative")
     net = max(Decimal(0), net)
     quantity = int((net / config.unit_mass_g).to_integral_value(rounding=ROUND_HALF_UP))
+    if quantity > 2_147_483_647:
+        # Reject an implausible/misconfigured count before it can overflow persisted integers.
+        return Estimate("overload", net_weight_g=net)
     if abs(net - quantity * config.unit_mass_g) > config.unit_mass_g * config.residual_ratio:
         return Estimate("unstable", net_weight_g=net)
     return Estimate("valid", quantity=quantity, net_weight_g=net)

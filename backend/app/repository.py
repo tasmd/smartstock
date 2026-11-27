@@ -399,7 +399,7 @@ class Repository:
             api_version="1.0.0",
             database="healthy",
             broker="healthy" if recent and worker["broker_connected"] else "unavailable",
-            ingestion="healthy" if recent else "unavailable",
+            ingestion="healthy" if recent and worker["broker_connected"] else "unavailable",
             last_ingest_at=last,
         )
 

@@ -4,3 +4,4 @@ httpx2==2.16.2
 pip-tools==7.7.0
 pytest==9.2.0
 ruff==0.17.6
+pglast==8.9

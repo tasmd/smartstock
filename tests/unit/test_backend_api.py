@@ -230,6 +230,20 @@ def test_missing_scoped_resource_and_unavailable_storage_are_safe():
         assert "password" not in result.text
 
 
+def test_commit_failure_is_reported_before_success_response_is_sent():
+    class FailedCommit(FakeDatabase):
+        @contextmanager
+        def transaction(self, **kwargs):
+            yield self
+            raise psycopg.OperationalError("commit failed")
+
+    with client_for(FailedCommit()) as client:
+        signed_in(client)
+        result = client.get("/api/v1/me")
+        assert result.status_code == 503
+        assert result.json()["error"]["code"] == "unavailable"
+
+
 @pytest.mark.parametrize(
     "pairs",
     [

@@ -24,12 +24,12 @@ def test_health_retains_original_envelope(client):
     }
 
 
-def test_readiness_does_not_claim_unimplemented_persistence(client):
+def test_readiness_does_not_claim_unconfigured_persistence(client):
     response = client.get("/ready")
     assert response.status_code == 503
     assert response.json()["data"] == {
-        "database": "not_implemented",
-        "ingestion": "not_implemented",
+        "database": "unavailable",
+        "ingestion": "unavailable",
     }
 
 

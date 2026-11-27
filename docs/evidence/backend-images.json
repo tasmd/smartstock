@@ -1,0 +1,23 @@
+[
+  {
+    "image": "python",
+    "tag": "3.12.16-slim-bookworm",
+    "digest": "sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64",
+    "source": "https://hub.docker.com/v2/repositories/library/python/tags/3.12.16-slim-bookworm",
+    "checked_at": "2026-11-27"
+  },
+  {
+    "image": "postgres",
+    "tag": "19.0-bookworm",
+    "digest": "sha256:f8b826440669ad283328d2ac8326682539eddd91867904ad5abf4ec19269d241",
+    "source": "https://hub.docker.com/v2/repositories/library/postgres/tags/19.0-bookworm",
+    "checked_at": "2026-11-27"
+  },
+  {
+    "image": "eclipse-mosquitto",
+    "tag": "2.1.4-alpine",
+    "digest": "sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4",
+    "source": "https://hub.docker.com/v2/repositories/library/eclipse-mosquitto/tags/2.1.4-alpine",
+    "checked_at": "2026-11-27"
+  }
+]

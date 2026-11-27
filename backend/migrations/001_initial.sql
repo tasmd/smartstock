@@ -120,7 +120,7 @@ CREATE TABLE worker_status (
  last_ingest_at timestamptz
 );
 CREATE FUNCTION reject_history_mutation() RETURNS trigger LANGUAGE plpgsql AS $$
-BEGIN RAISE EXCEPTION 'Stock history is append-only'; END $$;
+BEGIN RAISE EXCEPTION 'Stock history is append-only'; END; $$;
 CREATE TRIGGER movements_immutable BEFORE UPDATE OR DELETE ON movements
  FOR EACH ROW EXECUTE FUNCTION reject_history_mutation();
 CREATE TRIGGER measurements_immutable BEFORE UPDATE OR DELETE ON measurements

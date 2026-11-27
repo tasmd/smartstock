@@ -1,13 +1,75 @@
-version: '3.8'
-
 services:
- 
-  mosquitto:
-    image: eclipse-mosquitto:2.0
-    container_name: smartstock_mqtt_broker
-    restart: always
+  postgres:
+    image: postgres:19.0-bookworm@sha256:f8b826440669ad283328d2ac8326682539eddd91867904ad5abf4ec19269d241
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-smartstock}
+      POSTGRES_DB: ${POSTGRES_DB:-smartstock}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
     ports:
-      - "1883:1883"   
-      - "9001:9001"   
+      - "127.0.0.1:5432:5432"
     volumes:
-      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  mosquitto:
+    image: eclipse-mosquitto:2.1.4-alpine@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1883:1883"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./.secrets/mqtt:/mosquitto/secrets:ro
+      - mqtt-data:/mosquitto/data
+  backend:
+    build:
+      context: .
+      dockerfile: backend/dockerfile
+    restart: unless-stopped
+    environment: &backend-environment
+      SMARTSTOCK_DATABASE_URL: ${SMARTSTOCK_DATABASE_URL:?Set container PostgreSQL URL}
+      SMARTSTOCK_ALLOWED_ORIGIN: ${SMARTSTOCK_ALLOWED_ORIGIN:-http://127.0.0.1:5173}
+      SMARTSTOCK_SECURE_COOKIE: ${SMARTSTOCK_SECURE_COOKIE:-1}
+      SMARTSTOCK_MQTT_HOST: mosquitto
+      SMARTSTOCK_MQTT_PORT: 1883
+      SMARTSTOCK_MQTT_TLS: "0"
+      SMARTSTOCK_MQTT_USERNAME: ${SMARTSTOCK_MQTT_USERNAME:?Set worker broker username}
+      SMARTSTOCK_MQTT_PASSWORD: ${SMARTSTOCK_MQTT_PASSWORD:?Set worker broker password}
+    ports:
+      - "127.0.0.1:9000:9000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+  worker:
+    build:
+      context: .
+      dockerfile: backend/dockerfile
+    restart: unless-stopped
+    environment: *backend-environment
+    command: ["python", "-m", "backend.app.worker"]
+    # Image healthcheck is HTTP-specific; worker health is reported by /ready.
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+  migrate:
+    profiles: ["tools"]
+    build:
+      context: .
+      dockerfile: backend/dockerfile
+    environment: *backend-environment
+    command: ["python", "-m", "backend.app.manage", "migrate"]
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+volumes:
+  postgres-data:
+  mqtt-data:

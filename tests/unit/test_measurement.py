@@ -15,6 +15,12 @@ D = Decimal
 CONFIG = WeighingConfig(D(50), D(100), D(5000), True, 3)
 
 
+def test_tiny_unit_mass_cannot_overflow_persisted_stock():
+    config = replace(CONFIG, unit_mass_g=D("1e-300"))
+    result = estimate_quantity(config, basis="net", net_weight_g=D(100))
+    assert result.quality == "overload" and result.quantity is None
+
+
 @pytest.mark.parametrize("gross,quantity", [(600, 10), (250, 3), (100, 0), (350, 5)])
 def test_prd_gross_examples(gross, quantity):
     result = estimate_quantity(CONFIG, basis="gross", gross_weight_g=D(gross))

@@ -1,0 +1,9 @@
+.git
+.env
+.secrets
+.venv*
+.tools
+frontend
+**/__pycache__
+.pytest_cache
+.ruff_cache

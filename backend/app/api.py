@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from psycopg import DatabaseError, IntegrityError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from contracts import models as m
 
@@ -130,6 +131,14 @@ def install_api(app, settings, database):
     async def problem(request, exc):
         return error(request, exc.status, exc.code, exc.message, exc.fields)
 
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request, exc):
+        if request.url.path.startswith("/api/v1"):
+            return error(request, exc.status_code, "http_error", "Request could not be handled")
+        return JSONResponse(
+            status_code=exc.status_code, content={"detail": exc.detail}, headers=exc.headers
+        )
+
     @app.exception_handler(RequestValidationError)
     async def invalid(request, exc):
         if not request.url.path.startswith("/api/v1"):
@@ -179,12 +188,12 @@ def install_api(app, settings, database):
                 repo.lock()
             yield Context(repo, user, row["csrf_token"])
 
-    def admin(ctx: Annotated[Context, Depends(context)]):
+    def admin(ctx: Annotated[Context, Depends(context, scope="function")]):
         if ctx.user.role != "admin":
             raise Problem(403, "forbidden", "Administrator permission is required")
         return ctx
 
-    def operator(ctx: Annotated[Context, Depends(context)]):
+    def operator(ctx: Annotated[Context, Depends(context, scope="function")]):
         if ctx.user.role not in ("operator", "admin"):
             raise Problem(403, "forbidden", "Operator permission is required")
         return ctx
@@ -249,11 +258,11 @@ def install_api(app, settings, database):
             )
 
     @router.get("/me", response_model=m.Session)
-    def me(ctx: Annotated[Context, Depends(context)]):
+    def me(ctx: Annotated[Context, Depends(context, scope="function")]):
         return m.Session(user=ctx.user, csrf_token=ctx.csrf_token)
 
     @router.post("/auth/logout", status_code=204)
-    def logout(request: Request, ctx: Annotated[Context, Depends(context)]):
+    def logout(request: Request, ctx: Annotated[Context, Depends(context, scope="function")]):
         ctx.repo.conn.execute(
             "DELETE FROM sessions WHERE token_hash=%s", (digest(request.cookies[COOKIE]),)
         )
@@ -264,7 +273,7 @@ def install_api(app, settings, database):
         return response
 
     def list_endpoint(table):
-        def endpoint(request: Request, ctx: Annotated[Context, Depends(context)]):
+        def endpoint(request: Request, ctx: Annotated[Context, Depends(context, scope="function")]):
             return ctx.repo.page(
                 table, parse_query(table, request.query_params.multi_items(), ctx.repo.now)
             )
@@ -272,7 +281,7 @@ def install_api(app, settings, database):
         return endpoint
 
     def detail_endpoint(table):
-        def endpoint(id: str, ctx: Annotated[Context, Depends(context)]):
+        def endpoint(id: str, ctx: Annotated[Context, Depends(context, scope="function")]):
             return ctx.repo.get(table, id)
 
         return endpoint
@@ -336,11 +345,11 @@ def install_api(app, settings, database):
         return ctx.repo.acknowledge(id, ctx.user.id)
 
     @router.get("/dashboard/overview", response_model=m.Overview)
-    def overview(ctx: Annotated[Context, Depends(context)]):
+    def overview(ctx: Annotated[Context, Depends(context, scope="function")]):
         return ctx.repo.overview()
 
     @router.get("/settings", response_model=m.Settings)
-    def workspace_settings(ctx: Annotated[Context, Depends(context)]):
+    def workspace_settings(ctx: Annotated[Context, Depends(context, scope="function")]):
         return ctx.repo.service_status()
 
     app.include_router(router)

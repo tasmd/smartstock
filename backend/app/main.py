@@ -3,11 +3,13 @@
 import json
 import secrets
 import time
+from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from psycopg import Error as PostgreSQLError
 from pydantic import BaseModel, ConfigDict, Field
 
 from .api import install_api
@@ -22,7 +24,7 @@ class Activation(BaseModel):
 
 def create_app(settings: Settings | None = None, database=None) -> FastAPI:
     settings = settings if settings is not None else Settings.from_env()
-    app = FastAPI(title="SmartStock Agent", version="0.1.0")
+    app = FastAPI(title="SmartStock Agent", version="1.0.0")
     database = database if database is not None else Database(settings.database_url)
     install_api(app, settings, database)
     started_at = time.monotonic()
@@ -52,15 +54,32 @@ def create_app(settings: Settings | None = None, database=None) -> FastAPI:
             "error": None,
         }
 
-    @app.get("/ready", status_code=503)
+    @app.get("/ready")
     def ready():
-        # Liveness is implemented; durable service readiness is not yet available.
+        states = {"database": "unavailable", "ingestion": "unavailable"}
+        try:
+            with database.transaction() as conn:
+                schema = conn.execute(
+                    "SELECT version FROM schema_migrations ORDER BY version DESC LIMIT 1"
+                ).fetchone()
+                if schema and schema["version"] == "002_registry_constraints.sql":
+                    states["database"] = "healthy"
+                    worker = conn.execute("SELECT * FROM worker_status WHERE id='mqtt'").fetchone()
+                    if (
+                        worker
+                        and worker["broker_connected"]
+                        and (datetime.now(UTC) - worker["heartbeat_at"]).total_seconds() < 15
+                    ):
+                        states["ingestion"] = "healthy"
+        except PostgreSQLError:
+            pass
+        healthy = all(value == "healthy" for value in states.values())
         return JSONResponse(
-            status_code=503,
+            status_code=200 if healthy else 503,
             content={
-                "status": "unavailable",
-                "data": {"database": "not_implemented", "ingestion": "not_implemented"},
-                "error": "Persistent stock services are not configured",
+                "status": "ok" if healthy else "unavailable",
+                "data": states,
+                "error": None if healthy else "Persistent stock services are unavailable",
             },
         )
 
@@ -86,6 +105,36 @@ def create_app(settings: Settings | None = None, database=None) -> FastAPI:
             "derniere_mesure": None,
         }
         return {"status": "ok", "data": {"activated": True}, "error": None}
+
+    default_openapi = app.openapi
+
+    def openapi():
+        from copy import deepcopy
+
+        from contracts.build_contract import contract
+
+        schema = default_openapi()
+        for path, methods in contract["paths"].items():
+            for verb, proposed in methods.items():
+                actual = schema["paths"][path][verb]
+                for key in ("parameters", "security", "x-minimum-role"):
+                    if key in proposed:
+                        actual[key] = deepcopy(proposed[key])
+                for code, response in proposed["responses"].items():
+                    if not code.startswith("2"):
+                        actual["responses"][code] = deepcopy(response)
+        schema["components"]["securitySchemes"] = deepcopy(
+            contract["components"]["securitySchemes"]
+        )
+        schema["components"]["schemas"]["ApiError"] = deepcopy(
+            contract["components"]["schemas"]["ApiError"]
+        )
+        schema["components"]["schemas"]["ApiErrorDetail"] = deepcopy(
+            contract["components"]["schemas"]["ApiErrorDetail"]
+        )
+        return schema
+
+    app.openapi = openapi
 
     return app
 

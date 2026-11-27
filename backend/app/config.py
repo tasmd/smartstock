@@ -10,7 +10,7 @@ class Settings:
     # This protects the legacy administrative hook, not browser authentication.
     admin_token: str | None = field(default=None, repr=False)
     database_url: str | None = field(default=None, repr=False)
-    allowed_origin: str = "http://localhost:5173"
+    allowed_origin: str = "http://127.0.0.1:5173"
     secure_cookie: bool = True
     session_hours: int = 12
 
@@ -43,7 +43,7 @@ class Settings:
         return cls(
             admin_token=os.getenv("SMARTSTOCK_ADMIN_TOKEN") or None,
             database_url=os.getenv("SMARTSTOCK_DATABASE_URL") or None,
-            allowed_origin=os.getenv("SMARTSTOCK_ALLOWED_ORIGIN", "http://localhost:5173"),
+            allowed_origin=os.getenv("SMARTSTOCK_ALLOWED_ORIGIN", "http://127.0.0.1:5173"),
             secure_cookie=os.getenv("SMARTSTOCK_SECURE_COOKIE", "1") != "0",
             session_hours=int(os.getenv("SMARTSTOCK_SESSION_HOURS", "12")),
         )

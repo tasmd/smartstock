@@ -1,4 +1,4 @@
-"""Proposed v1 wire models. These do not register or implement backend routes."""
+"""Shared v1 wire models used by backend routes and generated frontend types."""
 
 from typing import Generic, Literal, TypeVar
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
@@ -32,7 +32,7 @@ class ProductWrite(Model):
     category: str = Field(max_length=80, default="")
     description: str = Field(max_length=2000, default="")
     unit_mass_g: float = Field(gt=0, le=1000000)
-    minimum: int = Field(ge=0, le=1000000000)
+    minimum: int = Field(ge=0, le=1000000000, strict=True)
 
 
 class Product(ProductWrite):
@@ -96,11 +96,11 @@ class Bin(BinWrite):
 
 
 class AssignmentWrite(Model):
-    expected_revision: int = Field(ge=1)
+    expected_revision: int = Field(ge=1, strict=True)
     product_id: str
     device_id: str
     tare_g: float = Field(ge=0, le=1000000000)
-    minimum: int = Field(ge=0, le=1000000000)
+    minimum: int = Field(ge=0, le=1000000000, strict=True)
     reason: str = Field(min_length=3, max_length=500)
 
 
