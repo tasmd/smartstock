@@ -10,6 +10,10 @@ https://github.com/Conduite-Projets-2026/Stock-connect-
 
 Read the attached SmartStock PRD in full. The backend has already been started by teammates; the frontend must be created from scratch. Your job is to discover exactly what exists, preserve and finish it, and build a polished working dashboard on top of the actual backend. Use a staged approach with measurable gates, not a speculative full rewrite. The PRD defines product scope, proposed domain contracts, requirements and tests; repository evidence takes precedence for existing compatible interfaces. The latest user direction is authoritative for changed requirements.
 
+## Current user priority
+
+Prioritize frontend implementation now with a detailed versioned contract for the later backend. Service installation is not required for authoring or isolated tests. Use a clearly labeled development-only contract preview for UI work; production must use the real API with truthful errors and authentication. Do not claim service integration or hardware acceptance without those services. This priority supersedes the original phase order, not the target backend architecture.
+
 ## Hard requirements
 
 - Standalone SmartStock: no dependency on the old central multi-agent Noyau at runtime. Preserve existing agent-compatible endpoints if present and compatible; don't invent central integration or delete working team code. Flag any academic contract conflicts for review.

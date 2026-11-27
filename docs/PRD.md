@@ -8,6 +8,10 @@
 **Target demonstration:** 16 December 2026, subject to the extension noted in L4  
 **Audience:** project team and Codex engineering agent
 
+## Latest execution priority (27 November 2026)
+
+Build the frontend first against a detailed, versioned backend contract while PostgreSQL/MQTT services are unavailable locally. Backend authoring and unit tests may continue without services; real integration acceptance still requires them. An explicitly labeled development-only UI preview may use contract fixtures. Normal/production mode must never fall back to those fixtures, bypass authentication or claim simulated data is live. This supersedes gate ordering that requires a fully implemented API before frontend work, while retaining backend authority and all eventual security/durability acceptance criteria.
+
 ## 0. How to use this document
 
 This is the working technical/product specification, not a claim that the software already exists or a replacement for the academic L1–L8 deliverables. Requirements labeled P0 are necessary for the final demonstrable system; P1 are useful completion work after P0; P2 are future work. Codex must record requirement status with evidence at the current commit before changing code. Preserve working team contributions and compatible existing contracts. Proposed API paths, table names and technology details below are target contracts, not discoveries about the repository.
