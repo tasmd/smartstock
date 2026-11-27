@@ -1,4 +1,4 @@
-"""Generate the proposed contract. Keep separate from docs/openapi.json (actual API)."""
+"""Generate the versioned frontend contract, separate from full backend OpenAPI."""
 
 import json
 from pathlib import Path
@@ -168,9 +168,9 @@ operation("/api/v1/settings", "get", "getSettings", m.Settings)
 contract = {
     "openapi": "3.1.0",
     "info": {
-        "title": "SmartStock proposed frontend/backend API",
+        "title": "SmartStock frontend/backend API contract",
         "version": "1.0.0-draft.1",
-        "description": "DESIGN CONTRACT ONLY. Not implemented backend routes. See docs/openapi.json for actual current API.",
+        "description": "Versioned wire contract. Backend routes are authored; live service integration is unverified. See docs/openapi.json for the full registered API.",
     },
     "servers": [{"url": "/", "description": "Same-origin frontend proxy"}],
     "paths": paths,

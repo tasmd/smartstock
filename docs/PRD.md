@@ -10,7 +10,7 @@
 
 ## Latest execution priority (27 November 2026)
 
-Build the frontend first against a detailed, versioned backend contract while PostgreSQL/MQTT services are unavailable locally. Backend authoring and unit tests may continue without services; real integration acceptance still requires them. An explicitly labeled development-only UI preview may use contract fixtures. Normal/production mode must never fall back to those fixtures, bypass authentication or claim simulated data is live. This supersedes gate ordering that requires a fully implemented API before frontend work, while retaining backend authority and all eventual security/durability acceptance criteria.
+Implement the backend against the existing frontend contract now, without PostgreSQL/MQTT/Docker or live frontend integration checks. Continue isolated unit/contract tests and prepare local commits for each stage. Service integration and physical acceptance remain open. The frontend preview stays isolated. The user asked whether gradual pushes are possible; no push or schedule is authorized or configured.
 
 ## 0. How to use this document
 

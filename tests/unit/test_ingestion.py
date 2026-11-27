@@ -328,3 +328,13 @@ def test_worker_never_acks_database_failure(monkeypatch):
     client.ack.assert_not_called()
     client.disconnect.assert_called_once()
     assert worker.retry
+
+
+def test_worker_readiness_requires_both_subscriptions_granted_at_qos_one():
+    client = Mock()
+    worker = Worker(object(), client)
+    worker.on_subscribe(client, None, 1, [SimpleNamespace(value=1), SimpleNamespace(value=0)], None)
+    assert not worker.connected and worker.retry
+    worker.retry = False
+    worker.on_subscribe(client, None, 1, [SimpleNamespace(value=1), SimpleNamespace(value=1)], None)
+    assert worker.connected and not worker.retry

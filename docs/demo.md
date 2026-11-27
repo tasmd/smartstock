@@ -1,6 +1,6 @@
 # Demo status and launch instructions
 
-A full live inventory demo is not available yet. The frontend can now be demonstrated without PostgreSQL or MQTT using the explicit development preview; it has no durable or physical acceptance claims.
+A full live inventory demo has not been executed. Backend code is now authored; the unrun real-account/simulator procedure is in [backend-setup.md](backend-setup.md). The frontend can now be demonstrated without PostgreSQL or MQTT using the explicit development preview; it has no durable or physical acceptance claims.
 
 ## Verified frontend preview workflow
 

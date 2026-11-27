@@ -1,5 +1,11 @@
 # Dependency verification
 
+## Backend additions - current checkpoint
+
+Added exact Psycopg/binary 3.3.9 runtime pins and pglast 8.9 development-only SQL/PLpgSQL parsing. Versions and Windows wheels were verified using version-specific official PyPI metadata. Runtime and development transitive hash locks were regenerated; the updated lock installed successfully into the existing `.venv-verify`. No ORM or implicit schema creation is used. SQL migrations are versioned and checksum-verified. A direct PyPI wheel download for the local parser installation was SHA-256 checked against registry metadata after pip index timeouts; the committed lock retains all available distribution hashes. No package index credentials are committed.
+
+Python container is pinned to the verified 3.12.16 patch/digest, preserving the tested 3.12 minor rather than changing interpreter major/minor during backend authoring. PostgreSQL 19.0-bookworm and Mosquitto 2.1.4-alpine exact tags and multi-platform registry digests are recorded in [backend-images.json](evidence/backend-images.json) and used in Compose. These are source/registry checks, not container builds or runtime compatibility proof. No existing database was upgraded. Linux installation/build, image execution and service integration remain unrun. Earlier dependency audits below are historical and do not cover the new packages.
+
 Checked 2026-11-27 using official version-specific PyPI JSON and `https://pypi.org/pypi/<package>/json` (current stable metadata), then pip resolver and clean hashed installation on Windows/Python 3.12.10. Sources and version-specific vulnerability results for all 31 locked packages are recorded in [evidence/dependency-audit.json](evidence/dependency-audit.json).
 
 | Direct dependency | Previous | Selected stable | Rationale |

@@ -1,6 +1,6 @@
 # Frontend / backend contract v1 - draft 1
 
-**Proposed, not deployed.** Machine-readable source: [contracts/api-v1.openapi.json](../contracts/api-v1.openapi.json), generated from [wire models](../contracts/models.py) by `python -m contracts.build_contract`. Actual current API is [openapi.json](openapi.json). Implement the backend against this draft without claiming these routes exist now. TypeScript DTOs are generated from the proposed schema. Version breaking changes in a new contract revision and regenerate types/fixtures/tests together.
+**Backend routes authored; service integration unverified.** Machine-readable wire source: [contracts/api-v1.openapi.json](../contracts/api-v1.openapi.json), generated from shared [wire models](../contracts/models.py) by `python -m contracts.build_contract`. Registered full backend API: [openapi.json](openapi.json). The frontend contract retains version `1.0.0-draft.1`; route implementation does not imply deployment or service acceptance. TypeScript DTOs remain generated from this schema. See [backend setup](backend-setup.md) for implementation and deferred checks.
 
 ## Transport and authentication
 
@@ -71,3 +71,8 @@ Frontend polls only relevant reads at 1 s while document visible, with no overla
 3. Test fresh+upgrade migrations, parallel duplicate messages, transaction rollback, mixed-workspace joins, If-Match conflicts and acknowledgement concurrency.
 4. Run normal frontend against actual API (preview off), login/logout/CSRF/expiry, CRUD, assignment, real MQTT demo, history/alerts/restart. Error states must match the same envelope.
 5. Close PRD T01-T16 only from observed service/browser/hardware evidence. Unit and dev-preview tests do not close persistence, security integration or physical accuracy gates.
+
+
+## Backend authoring checkpoint
+
+All endpoint rows above are registered in FastAPI and use the shared wire models. PostgreSQL repositories, migrations, cookie sessions, role/scoping guards and transactional ingestion are authored. The acceptance steps above remain unrun against services at the user's request. Isolated checks are recorded in test-report.md. Derived status/configuration aggregation currently favors project scale over large-fleet throughput, as documented in backend-setup.md.

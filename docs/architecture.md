@@ -1,21 +1,24 @@
 # Architecture and boundaries
 
-## Current frontend-first checkpoint
+## Current backend authoring checkpoint
 
 ```mermaid
 flowchart LR
   U[Browser dashboard] --> F[SvelteKit same-origin API boundary]
-  F --> A[FastAPI - current health and legacy administration only]
+  F --> A[FastAPI - scoped v1 routes and sessions]
+  A --> DB[(PostgreSQL)]
+  MQ[Authenticated MQTT broker] --> W[Dedicated ingest worker]
+  W --> DB
   F -. explicit development gate only .-> V[Contract preview and temporary session]
   V --> X[Process-local sample records]
-  C[Proposed OpenAPI and Python DTOs] --> T[Generated TypeScript DTOs]
+  C[Versioned OpenAPI and shared Python DTOs] --> T[Generated TypeScript DTOs]
   T --> U
   P[Pure telemetry and Decimal rules] --> Q[Unit tests]
 ```
 
 SvelteKit 3 / Svelte 5 / TypeScript / Tailwind / official neutral black shadcn-svelte Vega now power the frontend. Routes cover overview, inventory, catalog/product details, locations, bins/configuration, devices/details, ledger, alerts/acknowledgement, measurements and settings. They share typed requests, URL filters, server-loaded initial data, responsive sidebar, explicit errors, last-known retention and visible-tab polling. The frontend does not calculate authoritative stock.
 
-Normal mode is only a transport boundary to the private configured FastAPI origin. It forwards session/CSRF and conditional revision headers; verifies same-origin writes; has bounded upstream timeout; uses no administrative token; never falls back to fixtures. Current FastAPI still lacks the proposed v1 endpoints, so normal login and live workflows remain unavailable. Actual OpenAPI is docs/openapi.json; contracts/api-v1.openapi.json is the proposed handoff.
+Normal mode is only a transport boundary to the private configured FastAPI origin. It forwards session/CSRF and conditional revision headers; verifies same-origin writes; has bounded upstream timeout; uses no administrative token; never falls back to fixtures. FastAPI now registers v1 routes backed by PostgreSQL and session authentication. The dedicated MQTT worker writes measurements/current stock/ledger/incidents in one transaction. Code is authored; no live services or frontend integration were checked. Registered OpenAPI is docs/openapi.json; contracts/api-v1.openapi.json remains the frontend wire contract. See backend-setup.md for lock ordering, setup, limits and deferred acceptance.
 
 The explicitly enabled development preview is guarded by SvelteKit dev mode AND SMARTSTOCK_PREVIEW=1. Its handler is dynamically imported only inside that gate; production ignores the flag. Separate preview session cookie and process-local records permit UI requests without services. Sample source labels, banner and reset behavior remain visible. Production verification checks no preview login, no fixture fallback and same-origin mutation rejection. Preview is not a second production business backend and cannot prove PostgreSQL, broker, real authorization or hardware behavior.
 

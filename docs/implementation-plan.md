@@ -2,6 +2,14 @@
 
 User direction: default black/neutral shadcn-svelte styling, never Mist; local descriptive commits for each stage; no push. Preserve existing FastAPI envelope and legacy topic via a documented adapter. PostgreSQL remains the persistence target. No Noyau runtime dependency.
 
+## Current direction - backend authoring without integration checks
+
+The user's latest request supersedes the frontend-first order below: implement the backend now and skip integration checks. G1b/G2b/G4 P0 backend code is authored: PostgreSQL migrations, workspace accounts/sessions, catalog/configuration routes, calibration evidence tooling, transactional telemetry/stock/ledger/incidents, acknowledgement, diagnostics, dedicated worker, authenticated broker configuration and continuous simulator. [Backend setup](backend-setup.md) gives concrete commands and limits; [review index](backend-changes.md) links changed files.
+
+193 isolated Python tests pass, plus Ruff and PostgreSQL SQL/PLpgSQL parsing. No PostgreSQL/MQTT/Docker/live browser integration was run. Service acceptance in the gate table remains open despite completed authoring. P1 and physical work remain deferred. Earlier checkpoint sections below are chronological records, not current claims that these backend files are absent.
+
+Local stages: `dce3291` storage/account tooling; `8474eac` authenticated v1 routes; `c873e9b` transactional ingest/worker/simulator/configuration. A final validation/handoff commit follows. Nothing is pushed. Publishing selected descendant tips gradually is possible; there is no automated schedule or remote authorization in this task.
+
 | Gate | Priority / files | Acceptance and dependencies | State |
 |---|---|---|---|
 | Requirements | P0 root PRD/prompt, docs/PRD.md | remove old preset mandate; keep scope | complete |
@@ -27,7 +35,7 @@ Use additive versioned migrations once a real schema exists. Constraints include
 
 After the stack is implemented, record exact locked commands here; do not present proposed docker compose startup as working today. Install Docker Desktop with Linux containers or supply isolated PostgreSQL and Mosquitto before closing the service gates. Hardware sensor/calibration/report period and academic legacy obligations require team evidence; unaffected software work continues.
 
-## Checkpoint status
+## Historical pre-frontend checkpoint status
 
 Completed locally: requirements correction, G0 audit, G1a secured legacy API with hashed Python foundation, G2a isolated telemetry/measurement rules. All 104 unit cases and four live-process HTTP checks pass. G1 and G2 as a whole remain incomplete: no persistence or broker-backed mutation. Current FR-05 and FR-11 remain partial; other baseline requirement statuses remain unchanged. FR-07 has a tested pure condition classifier, not a persisted alert implementation.
 

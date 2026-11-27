@@ -1,5 +1,17 @@
 # Test report - 2026-11-27
 
+## Current backend authoring checkpoint
+
+User requested backend implementation **without integration checks**. No PostgreSQL/Mosquitto/Docker processes, migrations against a server, MQTT publications or live frontend/backend browser flows were run. Earlier frontend preview evidence remains unchanged and separate. Sections below record earlier chronological checkpoints.
+
+Current `.venv` Python suite: **193 passed**. This includes the previous 108 cases, nine password/configuration/evidence tests, 41 handler/query/revision tests, 19 ingest/worker cases, 15 repository/migration/ACL cases and the integer-overflow regression. HTTP handlers use fake connections; transactional service tests use in-memory doubles, not SQLite or a substitute database. They check control flow, not PostgreSQL lock/constraint/durability behavior.
+
+Covered: salted password hashes, source-matched calibration evidence, origin/CSRF/session rotation/logout, expired sessions, rate-limit control flow, roles, workspace-scoped lookup parameters, structured errors, commit failure before success response, query/date/revision guards; migration checksum/apply-once behavior; SQL and PL/pgSQL parsing; assignment snapshots/no fake movement; stable baseline/deltas, duplicate/late/retired boot handling, invalid readings retaining stock, low/out/recovery lifecycle, rollback on injected ledger failure and no MQTT acknowledgement on storage failure. Parsing cannot validate foreign-key targets or runtime SQL against a server.
+
+Commands: `python -m pytest -q`, `python -m ruff check backend/app tests/unit`, `python -m ruff format --check backend/app tests/unit`, `python -m pip check`. Hashed installation updated the previously clean `.venv-verify` with Psycopg 3.3.9, its binary wheel, tzdata and pglast 8.9; this is a verified locked update, not a new clean Linux install. Container tags/digests were queried from the official registry but images were not pulled or executed. Setup and deferred checks are in [backend-setup.md](backend-setup.md).
+
+No PRD service/security/hardware acceptance gate is marked passed by isolated results. Current source includes v1 routes and persistence/worker code; old statements below that they do not exist describe historical checkpoints.
+
 ## G0 baseline
 
 Baseline commit `2054e0637bf2d746b54f45a79720a2f05c96a0d9`: isolated original backend installation passed; all four original Python files parsed. An in-process ASGI check confirmed health 200 and arbitrary bearer activation 200. No original unit suite. Docker/PostgreSQL/Mosquitto unavailable.
@@ -22,7 +34,7 @@ The pure state function requires distinct ordered samples; it deliberately relie
 
 ## Live process smoke
 
-Started `.venv-verify/Scripts/python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 19090`, checked actual HTTP with urllib, then stopped the test server. Four checks passed: `/health` 200 with original envelope, `/ready` 503, `/openapi.json` 200 with the three actual routes, `/tenant/activate` 503 with server credential unset. Evidence: [evidence/api-smoke.json](evidence/api-smoke.json). Generated actual schema: [openapi.json](openapi.json). API tests separately cover valid configured administration and 401 invalid credentials.
+Started `.venv-verify/Scripts/python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 19390`, checked actual HTTP with urllib, then stopped the test server. Four checks passed: `/health` 200 with original envelope, `/ready` 503, `/openapi.json` 200 with the three actual routes, `/tenant/activate` 503 with server credential unset. Evidence: [evidence/api-smoke.json](evidence/api-smoke.json). Generated actual schema: [openapi.json](openapi.json). API tests separately cover valid configured administration and 401 invalid credentials.
 
 This smoke proves process startup and HTTP behavior only. No database/broker/physical hardware was contacted; nothing was pushed or deployed.
 

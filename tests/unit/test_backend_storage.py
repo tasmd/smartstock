@@ -173,3 +173,14 @@ def test_acl_only_authorizes_each_device_topic_and_read_only_worker():
     for devices in [[("team/evil", "d", "u")], [("team", "d", "ingestor")]]:
         with pytest.raises(ValueError):
             acl("ingestor", devices)
+
+
+def test_foreign_filter_ids_fail_before_querying_history():
+    conn = Mock()
+    repo = Repository(conn, "workspace1", NOW)
+    repo.raw = Mock(side_effect=Problem(404, "not_found", "Resource was not found"))
+    with pytest.raises(Problem) as exc:
+        repo.page("measurements", {"bin_id": "foreign-bin"})
+    assert exc.value.status == 404
+    repo.raw.assert_called_once_with("bins", "foreign-bin")
+    conn.execute.assert_not_called()

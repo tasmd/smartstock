@@ -39,7 +39,7 @@ class Worker:
             self.retry = True
 
     def on_subscribe(self, client, userdata, mid, reason_codes, properties):
-        self.connected = bool(reason_codes) and all(not code.is_failure for code in reason_codes)
+        self.connected = len(reason_codes) == 2 and all(code.value == 1 for code in reason_codes)
         if not self.connected:
             LOG.error("Broker denied worker subscription")
             self.retry = True

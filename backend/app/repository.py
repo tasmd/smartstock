@@ -203,6 +203,13 @@ class Repository:
         where = [sql.SQL("workspace_id=%s")]
         for key in ("bin_id", "product_id", "device_id", "location_id"):
             if query.get(key):
+                target = {
+                    "bin_id": "bins",
+                    "product_id": "products",
+                    "device_id": "devices",
+                    "location_id": "locations",
+                }[key]
+                self.raw(target, query[key])
                 where.append(sql.SQL("{}=%s").format(sql.Identifier(key)))
                 params.append(query[key])
         time_field = {

@@ -281,3 +281,13 @@ def test_revision_preconditions_are_strict(value):
     with pytest.raises(Problem):
         revision(value)
     assert revision('"1"') == 1
+
+
+@pytest.mark.parametrize("mass", [True, "20", float("inf")])
+def test_catalog_requires_finite_json_numbers_for_mass(mass):
+    from pydantic import ValidationError
+
+    from contracts.models import ProductWrite
+
+    with pytest.raises(ValidationError):
+        ProductWrite(sku="P", name="Product", unit_mass_g=mass, minimum=5)

@@ -12,7 +12,7 @@ Read the attached SmartStock PRD in full. The backend has already been started b
 
 ## Current user priority
 
-Prioritize frontend implementation now with a detailed versioned contract for the later backend. Service installation is not required for authoring or isolated tests. Use a clearly labeled development-only contract preview for UI work; production must use the real API with truthful errors and authentication. Do not claim service integration or hardware acceptance without those services. This priority supersedes the original phase order, not the target backend architecture.
+Implement the backend against the existing frontend contract now, without PostgreSQL/MQTT/Docker or live frontend integration checks. Continue isolated unit/contract tests and prepare local commits for each stage. Service integration and physical acceptance remain open. The frontend preview stays isolated. The user asked whether gradual pushes are possible; no push or schedule is authorized or configured.
 
 ## Hard requirements
 

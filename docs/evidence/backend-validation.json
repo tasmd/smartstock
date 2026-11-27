@@ -1,0 +1,25 @@
+{
+  "date": "2026-11-27",
+  "scope": "Backend authoring without service integration checks, per user instruction",
+  "python": "3.12.10 Windows",
+  "unit_tests": {
+    "passed": 193,
+    "environment": ".venv-verify",
+    "database": "fake connections / transaction doubles only",
+    "mqtt": "mock client only"
+  },
+  "ruff_check": "pass",
+  "ruff_format": "pass",
+  "pip_check": "pass",
+  "locked_dependency_update": "pass, existing verification environment",
+  "postgresql_sql_plpgsql_parse": "pass, pglast 8.9",
+  "integration_checks_run": false,
+  "postgresql_server_checks_run": false,
+  "mqtt_publication_run": false,
+  "docker_build_or_startup_run": false,
+  "live_frontend_backend_checks_run": false,
+  "hardware_checks_run": false,
+  "push_performed": false,
+  "notes": "Frontend preview/browser evidence remains the preceding checkpoint. No persistence, concurrency, delivery or physical acceptance inferred.",
+  "frontend_type_regeneration": "pass; no generated DTO diff"
+}

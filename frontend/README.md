@@ -39,3 +39,6 @@ Stop any running dev server before `pnpm test:e2e`: Vite permits one dev process
 Official scaffold: `sv@1.7.1 create --template minimal --types ts --add tailwindcss=plugins:none sveltekit-adapter=adapter:node --no-install frontend`. Official component initialization: `shadcn-svelte@1.8.2 init --base-color neutral` with Vega (classic) selected and explicit #lib aliases. `components.json` and generated CSS are the theme evidence; Mist is not used. Inter is locally bundled through Fontsource, no font CDN request at runtime.
 
 Production builds resolve the preview-handler import to a fixture-free disabled module. The production verification script checks both runtime access and absence of fixture data in server bundles/maps.
+
+
+Backend routes are now authored against this contract. Use [backend setup](../docs/backend-setup.md) to configure services and a real account before normal mode. Live service/browser integration checks remain unrun; preview/browser evidence above remains isolated frontend evidence.

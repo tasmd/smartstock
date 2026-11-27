@@ -43,8 +43,15 @@ Gross basis subtracts configured tare once; net basis uses net directly. If both
 
 Two distinct, ordered, valid consecutive samples with the same candidate establish a stable estimate. Invalid/noisy readings reset the pending candidate and retain the last accepted quantity. Reset the entire stability state on assignment/calibration change; next estimate is a baseline, never a fake receipt. Minimum equality is low, zero is out, quantity above minimum normal, unknown remains unknown.
 
-## Required transactional integration (not yet implemented)
+## Transactional implementation (service checks unrun)
 
 Authenticate broker connections with per-device topic ACL; registry must bind the device to workspace/bin/current revisions and source (`hardware` or `simulator`). Unique DB constraint on device/boot/sequence; lock bin/assignment state, check ordering and configuration, record measurement, advance stability, append movement and update incident atomically. Call `advance_stability` only for distinct ordered samples: duplicate delivery must not count as the second stability sample. Persist first stable baseline and subsequent deltas (-7, -3, +5 for the PRD flow). Keep one active stock incident, escalate low->out, resolve on recovery; acknowledgement is separate.
 
 Clock/reboot ordering, concurrent deduplication, transaction rollback, old boot replay, authenticated broker ACL, QoS/durable acknowledgement, reconnect backpressure and device liveness are G1b/G2b work. The current pure functions make no guarantees about them. At 1 Hz the two-sample policy may exceed the physical <2 s target; measure sensor+broker+database latency before tuning or claiming that target.
+
+
+## Backend implementation checkpoint
+
+`backend/app/ingestion.py` implements the transaction above with a workspace row lock, unique device/boot/sequence constraint, persistent retired boots and revision gates. `backend/app/domain/ingest.py` isolates ordering/stability transitions; `backend/app/worker.py` subscribes at QoS 1 using manual acknowledgement after commit, durable client identity, retry backoff and heartbeat/sweep. `simulator/producer.py` continuously emits canonical or adapted legacy messages with explicit IDs and revisions. The old subscriber entrypoint launches this worker rather than HTTP forwarding. Per-device ACL generation and authenticated local broker configuration are authored. Counts larger than signed 32-bit persistence capacity are treated as overload.
+
+Older paragraphs describing these as future work record the original rule-only checkpoint. They are now authored, with isolated unit coverage, but PostgreSQL concurrency/delivery/restart and physical checks remain unrun by explicit user direction. Broker acknowledgement alone does not demonstrate database persistence. See backend-setup.md and test-report.md.
