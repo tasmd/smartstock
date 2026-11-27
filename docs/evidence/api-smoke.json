@@ -1,0 +1,27 @@
+{
+  "checked_on": "2026-11-27",
+  "server": "uvicorn on loopback only, port 19090",
+  "results": [
+    {
+      "path": "/health",
+      "expected_status": 200,
+      "actual_status": 200
+    },
+    {
+      "path": "/ready",
+      "expected_status": 503,
+      "actual_status": 503
+    },
+    {
+      "path": "/openapi.json",
+      "expected_status": 200,
+      "actual_status": 200
+    },
+    {
+      "path": "/tenant/activate",
+      "expected_status": 503,
+      "actual_status": 503,
+      "condition": "server administrator credential unset; hook disabled"
+    }
+  ]
+}

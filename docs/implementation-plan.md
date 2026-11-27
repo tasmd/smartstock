@@ -7,7 +7,7 @@ User direction: default black/neutral shadcn-svelte styling, never Mist; local d
 | Requirements | P0 root PRD/prompt, docs/PRD.md | remove old preset mandate; keep scope | complete |
 | G0 audit | P0 docs/repository-audit.md | inspect baseline before application edits; actual requirement matrix | complete |
 | G1a safe backend foundation | P0 backend/app, requirements inputs/hashed locks, env example, unit tests | credential verification, validated config, isolated application state, preserved health/envelope, honest readiness; frozen install and API regression tests | complete (G1a only; 26 tests pass) |
-| G2a measurement contract | P0 backend/app/domain, tests, docs/mqtt-contract.md | pure grams/gross/net/round-half-up/tolerance/stability, revision/topic identity checks and no invented data; unit tests T04-T06 portions | next |
+| G2a measurement contract | P0 backend/app/domain, tests, docs/mqtt-contract.md | pure grams/gross/net/round-half-up/tolerance/stability, revision/topic identity checks and no invented data; unit tests T04-T06 portions | complete (pure rules only; durable ingest pending) |
 | G1b persistence and broker | P0 database migrations, backend repositories, Compose, broker ACL | actual PostgreSQL fresh/upgrade migration, scoped users/sessions/devices, authenticated broker, readiness; requires local services | blocked integration runtime |
 | G2b durable ingestion | P0 subscriber, simulator, transactional service | unique message identity + row locking + measurements/stock/ledger/incident atomicity, registered assignments, live liveness; T05-T12 with PostgreSQL/Mosquitto | depends G1b |
 | G3 real UI slice | P0 frontend | stable pinned SvelteKit/Svelte5/Tailwind/shadcn, default neutral black tokens, typed API/session, overview/inventory/bin/alerts, no fixtures in UI; build/browser/T13-T14 | depends verified API/session |
@@ -26,3 +26,9 @@ Use additive versioned migrations once a real schema exists. Constraints include
 ## Next service-enabled validation commands
 
 After the stack is implemented, record exact locked commands here; do not present proposed docker compose startup as working today. Install Docker Desktop with Linux containers or supply isolated PostgreSQL and Mosquitto before closing the service gates. Hardware sensor/calibration/report period and academic legacy obligations require team evidence; unaffected software work continues.
+
+## Checkpoint status
+
+Completed locally: requirements correction, G0 audit, G1a secured legacy API with hashed Python foundation, G2a isolated telemetry/measurement rules. All 104 unit cases and four live-process HTTP checks pass. G1 and G2 as a whole remain incomplete: no persistence or broker-backed mutation. Current FR-05 and FR-11 remain partial; other baseline requirement statuses remain unchanged. FR-07 has a tested pure condition classifier, not a persisted alert implementation.
+
+Next implementation slice is G1b: PostgreSQL migrations/repositories, workspace users and secure browser sessions, device/assignment/calibration registry, authenticated broker configuration and service startup. Then wire G2b transaction and simulator through actual MQTT. Frontend G3 follows the verified API/session contract, with official default black/neutral shadcn theme. Neither missing Docker nor hardware prevents authoring future code, but each blocks claiming service/hardware acceptance here. No claim of full application completion at this tested checkpoint.
