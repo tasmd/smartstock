@@ -1,0 +1,28 @@
+# Staged implementation plan
+
+User direction: default black/neutral shadcn-svelte styling, never Mist; local descriptive commits for each stage; no push. Preserve existing FastAPI envelope and legacy topic via a documented adapter. PostgreSQL remains the persistence target. No Noyau runtime dependency.
+
+| Gate | Priority / files | Acceptance and dependencies | State |
+|---|---|---|---|
+| Requirements | P0 root PRD/prompt, docs/PRD.md | remove old preset mandate; keep scope | complete |
+| G0 audit | P0 docs/repository-audit.md | inspect baseline before application edits; actual requirement matrix | complete |
+| G1a safe backend foundation | P0 backend/app, requirements inputs/hashed locks, env example, unit tests | credential verification, validated config, isolated application state, preserved health/envelope, honest readiness; frozen install and API regression tests | next |
+| G2a measurement contract | P0 backend/app/domain, tests, docs/mqtt-contract.md | pure grams/gross/net/round-half-up/tolerance/stability, revision/topic identity checks and no invented data; unit tests T04-T06 portions | next |
+| G1b persistence and broker | P0 database migrations, backend repositories, Compose, broker ACL | actual PostgreSQL fresh/upgrade migration, scoped users/sessions/devices, authenticated broker, readiness; requires local services | blocked integration runtime |
+| G2b durable ingestion | P0 subscriber, simulator, transactional service | unique message identity + row locking + measurements/stock/ledger/incident atomicity, registered assignments, live liveness; T05-T12 with PostgreSQL/Mosquitto | depends G1b |
+| G3 real UI slice | P0 frontend | stable pinned SvelteKit/Svelte5/Tailwind/shadcn, default neutral black tokens, typed API/session, overview/inventory/bin/alerts, no fixtures in UI; build/browser/T13-T14 | depends verified API/session |
+| G4 P0 completion | P0 backend/frontend | catalog/location/bin/device configuration, history, archive protection, acknowledge, settings, audit | depends G2b/G3 |
+| G5 P1 | P1 reports/manual bins/localization | CSV formula safety, no manual/sensor double count; hide incomplete navigation | after P0 |
+| G6 validation | P0 docs/test-report.md, demo/architecture/dependencies | fresh install, simulator 100 durable messages, failure recovery, screenshots, physical lab T16 | physical team evidence outstanding |
+
+## Compatibility and migration strategy
+
+Retain GET /health and POST /tenant/activate response envelopes. Activation becomes an authenticated administrator compatibility operation: accepting any bearer string is a vulnerability, not a contract to preserve. Disable that operation without server-owned credentials. Never expose stored secrets. Keep transient tenant config explicitly transient until PostgreSQL lands; do not claim readiness or create fake telemetry success. No SQLite substitute for PostgreSQL tests.
+
+Preserve the legacy topic and French weight keys. Legacy payloads without unique boot/sequence and configuration identity cannot meet idempotent-ingestion acceptance. Introduce a canonical v1 model and explicit validation adapter; document additions before changing the producer. Server registry supplies authoritative bin/tenant/calibration context. Test domain calculation independently now; only wire it to stock mutation inside a database transaction later. No per-API-worker MQTT consumer.
+
+Use additive versioned migrations once a real schema exists. Constraints include workspace SKU/device uniqueness, one active product/device assignment per bin, unique measurement device/boot/sequence, append-only movement history and one active stock incident. No destructive resets or team branch rewrites.
+
+## Next service-enabled validation commands
+
+After the stack is implemented, record exact locked commands here; do not present proposed docker compose startup as working today. Install Docker Desktop with Linux containers or supply isolated PostgreSQL and Mosquitto before closing the service gates. Hardware sensor/calibration/report period and academic legacy obligations require team evidence; unaffected software work continues.
