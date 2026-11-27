@@ -10,7 +10,9 @@ from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 
+from .api import install_api
 from .config import Settings
+from .db import Database
 
 
 class Activation(BaseModel):
@@ -18,9 +20,11 @@ class Activation(BaseModel):
     config: dict = Field(default_factory=dict)
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, database=None) -> FastAPI:
     settings = settings if settings is not None else Settings.from_env()
     app = FastAPI(title="SmartStock Agent", version="0.1.0")
+    database = database if database is not None else Database(settings.database_url)
+    install_api(app, settings, database)
     started_at = time.monotonic()
     # Compatibility only: not a persistent workspace store or an auth database.
     app.state.tenant_configs = {}
