@@ -25,3 +25,33 @@ The pure state function requires distinct ordered samples; it deliberately relie
 Started `.venv-verify/Scripts/python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 19090`, checked actual HTTP with urllib, then stopped the test server. Four checks passed: `/health` 200 with original envelope, `/ready` 503, `/openapi.json` 200 with the three actual routes, `/tenant/activate` 503 with server credential unset. Evidence: [evidence/api-smoke.json](evidence/api-smoke.json). Generated actual schema: [openapi.json](openapi.json). API tests separately cover valid configured administration and 401 invalid credentials.
 
 This smoke proves process startup and HTTP behavior only. No database/broker/physical hardware was contacted; nothing was pushed or deployed.
+
+## Frontend-first checkpoint - 2026-11-27
+
+The user reprioritized frontend and a detailed contract while services remain unavailable. This checkpoint validates frontend behavior against an explicitly labeled development adapter; it does not close real backend/MQTT/hardware acceptance.
+
+| Check actually run | Result |
+|---|---|
+| Python `python -m pytest` | 108 passed (including 4 proposed-contract/fixture checks) |
+| `pnpm test` (Vitest) | 22 passed across 3 transport/proxy/preview test files |
+| `pnpm check` | 0 errors, 0 warnings |
+| `pnpm format:check` | pass |
+| `pnpm build` | adapter-node production build passed |
+| Clean `pnpm install --frozen-lockfile` in a separate copy without node_modules | pass; lock unchanged; prepare sync passed |
+| `pnpm test:e2e` using installed Chrome, fresh isolated dev server on 5174 | 9 passed, 1.9 minutes |
+| `node scripts/verify-production.mjs` | production ignores preview flag, no sample login HTML, preview credentials cannot sign in, no fixture fallback on API failure, cross-origin write rejected; fixture data excluded from server bundles/maps |
+| `pnpm audit --json` | 0 reported advisories at all severities; snapshot only |
+| Ruff on backend/app and tests/unit | pass |
+
+The nine browser workflows cover desktop and emulated 390 px mobile overflow/navigation, light/dark persistence, all principal routes and 404, product create/edit/archive/duplicate and empty search, zero vs unknown vs offline last-known stock, acknowledgement without resolution, device registration without fake calibration, sign-out/protected routes, location/bin creation, assignment baseline reset without ledger delta and API outage/recovery without zeroing values. Dialog triggers/sign-in wait for client readiness; mobile navigation closes the sheet. Existing original backend tests remain passing.
+
+Production runtime checks initially passed while an unused dynamic preview chunk was still emitted. Artifact inspection caught it; the build now resolves that module to a fixture-free disabled target. The final verification checks both runtime access and server JS/map content, rather than relying on the UI flag alone. Historical failed browser attempts during development were fixed (early hydration clicks and a transient HMR syntax overlay); final isolated full run is 9/9. Windows pnpm progress writes to stderr; the launcher uses the actual exit code and restores the caller's PATH.
+
+Screenshots (sample data only):
+
+- [Desktop overview](evidence/screenshots/overview-desktop.png)
+- [Dark overview](evidence/screenshots/overview-dark.png)
+- [Mobile overview](evidence/screenshots/overview-mobile.png)
+- [Bin detail](evidence/screenshots/bin-detail.png)
+
+Normal FastAPI v1 authentication/persistence routes are not implemented. No real PostgreSQL/Mosquitto install, live MQTT run, migration upgrade, physical sensor test, actual mobile hardware test, Safari/Firefox coverage or comprehensive accessibility audit was performed. Settings service health stays unknown in preview. P1 reports/CSV/manual stock/remote calibration remain deferred. No benchmark latency/delivery/accuracy claim follows from these checks. Nothing was pushed, published or deployed.

@@ -1,0 +1,42 @@
+{
+  "checked_on": "2026-11-27",
+  "scope": "Frontend development contract adapter; no PostgreSQL/MQTT/hardware integration",
+  "python_tests": {
+    "passed": 108
+  },
+  "frontend_unit_tests": {
+    "passed": 22,
+    "files": 3
+  },
+  "browser_tests": {
+    "passed": 9,
+    "browser": "installed Google Chrome",
+    "desktop_viewport": [
+      1440,
+      1050
+    ],
+    "mobile_emulation_viewport": [
+      390,
+      844
+    ],
+    "server": "isolated development preview on loopback 5174"
+  },
+  "typecheck": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "format_check": "passed",
+  "production_build": "passed (adapter-node)",
+  "production_checks": {
+    "preview_flag_ignored": true,
+    "no_preview_credentials_in_login_html": true,
+    "preview_credentials_cannot_sign_in": true,
+    "no_fixture_fallback": true,
+    "cross_origin_mutation_rejected": true,
+    "fixture_data_excluded_from_server_bundles_and_maps": true
+  },
+  "clean_frozen_install": "passed in separate copy without node_modules",
+  "backend_lint": "passed",
+  "services_validated": [],
+  "push_or_deployment": false
+}

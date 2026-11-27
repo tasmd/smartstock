@@ -1,18 +1,25 @@
 # Architecture and boundaries
 
-## Current implementation at this checkpoint
+## Current frontend-first checkpoint
 
 ```mermaid
 flowchart LR
-  C[Local admin client] --> A[FastAPI health / readiness / legacy activation]
-  A --> M[Explicit transient config per app instance]
-  P[Telemetry parser + Decimal stock rules] --> T[Automated unit tests]
-  S[Original interactive simulator] --> B[External MQTT broker - not running here]
-  B --> W[Original subscriber]
-  W -. missing endpoint; not integrated .-> A
+  U[Browser dashboard] --> F[SvelteKit same-origin API boundary]
+  F --> A[FastAPI - current health and legacy administration only]
+  F -. explicit development gate only .-> V[Contract preview and temporary session]
+  V --> X[Process-local sample records]
+  C[Proposed OpenAPI and Python DTOs] --> T[Generated TypeScript DTOs]
+  T --> U
+  P[Pure telemetry and Decimal rules] --> Q[Unit tests]
 ```
 
-No database, user session, real stock route or frontend exists at this checkpoint. Domain modules are isolated from I/O and do not own ingestion, stock authority or durability. `/ready` deliberately returns 503; `/health` is process liveness only. Legacy activation is disabled without server configuration and secured by a constant-time verified administrator bearer token; this is not dashboard authentication. Tenant config remains transient and contains no stored admin token. Existing agent manifest is academic source and advertises currently absent endpoints.
+SvelteKit 3 / Svelte 5 / TypeScript / Tailwind / official neutral black shadcn-svelte Vega now power the frontend. Routes cover overview, inventory, catalog/product details, locations, bins/configuration, devices/details, ledger, alerts/acknowledgement, measurements and settings. They share typed requests, URL filters, server-loaded initial data, responsive sidebar, explicit errors, last-known retention and visible-tab polling. The frontend does not calculate authoritative stock.
+
+Normal mode is only a transport boundary to the private configured FastAPI origin. It forwards session/CSRF and conditional revision headers; verifies same-origin writes; has bounded upstream timeout; uses no administrative token; never falls back to fixtures. Current FastAPI still lacks the proposed v1 endpoints, so normal login and live workflows remain unavailable. Actual OpenAPI is docs/openapi.json; contracts/api-v1.openapi.json is the proposed handoff.
+
+The explicitly enabled development preview is guarded by SvelteKit dev mode AND SMARTSTOCK_PREVIEW=1. Its handler is dynamically imported only inside that gate; production ignores the flag. Separate preview session cookie and process-local records permit UI requests without services. Sample source labels, banner and reset behavior remain visible. Production verification checks no preview login, no fixture fallback and same-origin mutation rejection. Preview is not a second production business backend and cannot prove PostgreSQL, broker, real authorization or hardware behavior.
+
+No real database or ingest pipeline exists yet. Pure domain modules remain isolated from I/O. FastAPI /ready intentionally returns 503; /health is process liveness only. Legacy activation uses a server-owned verified administrator credential, remains disabled when absent, and stores only transient configuration. Existing agent manifest is academic source and advertises currently absent endpoints.
 
 ## Target retained from PRD
 
