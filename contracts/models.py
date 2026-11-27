@@ -1,9 +1,12 @@
 """Proposed v1 wire models. These do not register or implement backend routes."""
+
 from typing import Generic, Literal, TypeVar
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
+
 class Model(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
 
 class User(Model):
     id: str
@@ -12,13 +15,16 @@ class User(Model):
     role: Literal["admin", "operator", "viewer"]
     workspace_id: str
 
+
 class Session(Model):
     user: User
     csrf_token: str
 
+
 class Login(Model):
     email: str = Field(min_length=3, max_length=254)
     password: str = Field(min_length=1, max_length=256)
+
 
 class ProductWrite(Model):
     sku: str = Field(min_length=1, max_length=64)
@@ -27,6 +33,7 @@ class ProductWrite(Model):
     description: str = Field(max_length=2000, default="")
     unit_mass_g: float = Field(gt=0, le=1000000)
     minimum: int = Field(ge=0, le=1000000000)
+
 
 class Product(ProductWrite):
     id: str
@@ -37,20 +44,24 @@ class Product(ProductWrite):
     unknown_bins: int = Field(ge=0)
     stale_bins: int = Field(ge=0)
 
+
 class LocationWrite(Model):
     code: str = Field(min_length=1, max_length=64)
     name: str = Field(min_length=1, max_length=160)
     description: str = Field(max_length=1000, default="")
 
+
 class Location(LocationWrite):
     id: str
     bin_count: int = Field(ge=0)
+
 
 class BinWrite(Model):
     code: str = Field(min_length=1, max_length=64)
     name: str = Field(min_length=1, max_length=160)
     location_id: str
     capacity_g: float = Field(gt=0, le=1000000000)
+
 
 class Bin(BinWrite):
     id: str
@@ -69,10 +80,20 @@ class Bin(BinWrite):
     minimum: int = Field(ge=0)
     stock_status: Literal["normal", "low", "out", "unknown"]
     freshness: Literal["current", "stale", "offline", "never_seen"]
-    quality: Literal["valid", "uncalibrated", "sensor_error", "overload", "negative", "inconsistent", "unstable", "unknown"]
+    quality: Literal[
+        "valid",
+        "uncalibrated",
+        "sensor_error",
+        "overload",
+        "negative",
+        "inconsistent",
+        "unstable",
+        "unknown",
+    ]
     measured_at: AwareDatetime | None
     assignment_revision: int | None
     calibration_revision: int | None
+
 
 class AssignmentWrite(Model):
     expected_revision: int = Field(ge=1)
@@ -82,12 +103,14 @@ class AssignmentWrite(Model):
     minimum: int = Field(ge=0, le=1000000000)
     reason: str = Field(min_length=3, max_length=500)
 
+
 class DeviceWrite(Model):
     external_id: str = Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
     label: str = Field(min_length=1, max_length=160)
     source: Literal["hardware", "simulator"]
     sensor_type: Literal["hx711", "fsr", "simulated", "other"]
     expected_interval_s: float = Field(ge=0.1, le=3600)
+
 
 class Device(DeviceWrite):
     id: str
@@ -98,6 +121,7 @@ class Device(DeviceWrite):
     last_valid_at: AwareDatetime | None
     firmware_version: str | None
     rssi_dbm: int | None
+
 
 class Movement(Model):
     id: str
@@ -112,6 +136,7 @@ class Movement(Model):
     source: Literal["hardware", "simulator", "manual"]
     occurred_at: AwareDatetime
     reason: str
+
 
 class Alert(Model):
     id: str
@@ -128,6 +153,7 @@ class Alert(Model):
     acknowledged_by: str | None
     resolved_at: AwareDatetime | None
 
+
 class Measurement(Model):
     id: str
     bin_id: str
@@ -141,6 +167,7 @@ class Measurement(Model):
     quality: str
     source: Literal["hardware", "simulator"]
 
+
 class Summary(Model):
     product_count: int = Field(ge=0)
     bin_count: int = Field(ge=0)
@@ -153,12 +180,14 @@ class Summary(Model):
     active_alert_count: int = Field(ge=0)
     updated_at: AwareDatetime
 
+
 class Overview(Model):
     summary: Summary
     bins: list[Bin]
     alerts: list[Alert]
     movements: list[Movement]
     history: list[Measurement]
+
 
 class Settings(Model):
     workspace_name: str
@@ -170,16 +199,21 @@ class Settings(Model):
     ingestion: Literal["healthy", "unavailable", "unknown"]
     last_ingest_at: AwareDatetime | None
 
+
 class ApiErrorDetail(Model):
     code: str
     message: str
     field_errors: dict[str, str] = Field(default_factory=dict)
     request_id: str
 
+
 class ApiError(Model):
     error: ApiErrorDetail
 
+
 T = TypeVar("T")
+
+
 class Page(Model, Generic[T]):
     items: list[T]
     total: int = Field(ge=0)

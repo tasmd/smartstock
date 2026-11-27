@@ -1,0 +1,13 @@
+import type { components } from './schema';
+export type Product = components['schemas']['Product'];
+export type Bin = components['schemas']['Bin'];
+export type Device = components['schemas']['Device'];
+export type Location = components['schemas']['Location'];
+export type Movement = components['schemas']['Movement'];
+export type Alert = components['schemas']['Alert'];
+export type Measurement = components['schemas']['Measurement'];
+export type Overview = components['schemas']['Overview'];
+export type Session = components['schemas']['Session'];
+export type Settings = components['schemas']['Settings'];
+export type Page<T> = { items: T[]; total: number; page: number; page_size: number };
+export type Resource = Product | Bin | Device | Location | Movement | Alert | Measurement;

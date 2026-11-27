@@ -1,0 +1,304 @@
+{
+  "checked_on": "2026-11-27",
+  "node": "26.13.1",
+  "pnpm": "12.23.0",
+  "packages": [
+    {
+      "name": "@fontsource-variable/inter",
+      "previous": "^5.3.0",
+      "selected": "5.3.0",
+      "source": "https://registry.npmjs.org/@fontsource-variable/inter",
+      "engines": {},
+      "peerDependencies": {},
+      "reason": "current stable compatible candidate; verify by install/check/build"
+    },
+    {
+      "name": "@internationalized/date",
+      "previous": "^3.12.0",
+      "selected": "3.12.4",
+      "source": "https://registry.npmjs.org/@internationalized/date",
+      "engines": {},
+      "peerDependencies": {},
+      "reason": "current stable compatible candidate; verify by install/check/build"
+    },
+    {
+      "name": "@lucide/svelte",
+      "previous": "^1.82.0",
+      "selected": "1.82.0",
+      "source": "https://registry.npmjs.org/@lucide/svelte",
+      "engines": {},
+      "peerDependencies": {
+        "svelte": "^5"
+      },
+      "reason": "current stable compatible candidate; verify by install/check/build"
+    },
+    {
+      "name": "@sveltejs/adapter-node",
+      "previous": "6.0.6",
+      "selected": "6.0.6",
+      "source": "https://registry.npmjs.org/@sveltejs/adapter-node",
+      "engines": {},
+      "peerDependencies": {
+        "@sveltejs/kit": "^3.0.0-next.0"
+      },
+      "reason": "current stable compatible candidate; verify by install/check/build"
+    },
+    {
+      "name": "@sveltejs/kit",
+      "previous": "3.4.1",
+      "selected": "3.4.1",
+      "source": "https://registry.npmjs.org/@sveltejs/kit",
+      "engines": {
+        "node": ">=22.17"
+      },
+      "peerDependencies": {
+        "vite": "^8.0.12",
+        "svelte": "^5.57.1",
+        "typescript": "^6.0.0",
+        "@opentelemetry/api": "^1.0.0",
+        "@sveltejs/vite-plugin-svelte": "^7.0.0"
+      },
+      "reason": "current stable compatible candidate; verify by install/check/build"
+    },
+    {
+      "name": "@sveltejs/vite-plugin-svelte",
+      "previous": "7.3.2",
+      "selected": "7.3.2",
+      "source": "https://registry.npmjs.org/@sveltejs/vite-plugin-svelte",
+      "engines": {
+        "node": "^20.19 || ^22.12 || >=24"
+      },
+      "peerDependencies": {
+        "vite": "^8.0.0-beta.7 || ^8.0.0",
+        "svelte": "^5.46.4"
+      },
+      "reason": "current stable compatible candidate; verify by install/check/build"
+    },
+    {
+      "name": "@tailwindcss/vite",
+      "previous": "4.3.5",
+      "selected": "4.3.5",
+      "source": "https://registry.npmjs.org/@tailwindcss/vite",
+      "engines": {},
+      "peerDependencies": {
+        "vite": "^5.2.0 || ^6 || ^7 || ^8"
+      },
+      "reason": "current stable compatible candidate; verify by install/check/build"
+    },
+    {
+      "name": "@types/node",
+      "previous": "26.6.11",
+      "selected": "26.6.11",
+      "source": "https://registry.npmjs.org/@types/node",
+      "engines": {},
+      "peerDependencies": {},
+      "reason": "current stable compatible candidate; verify by install/check/build"
+    },
+    {
+      "name": "bits-ui",
+      "previous": "^2.20.0",
+      "selected": "2.22.0",
+      "source": "https://registry.npmjs.org/bits-ui",
+      "engines": {
+        "node": ">=20"
+      },
+      "peerDependencies": {
+        "svelte": "^5.33.0",
+        "@internationalized/date": "^3.8.1"
+      },
+      "reason": "current stable compatible candidate; verify by install/check/build"
+    },
+    {
+      "name": "cn",
+      "previous": "^0.5.2",
+      "selected": "0.5.2",
+      "source": "https://registry.npmjs.org/cn",
+      "engines": {
+        "node": ">=22"
+      },
+      "peerDependencies": {},
+      "reason": "current stable compatible candidate; verify by install/check/build"
+    },
+    {
+      "name": "shadcn-svelte",
+      "previous": "^1.8.2",
+      "selected": "1.8.2",
+      "source": "https://registry.npmjs.org/shadcn-svelte",
+      "engines": {},
+      "peerDependencies": {
+        "svelte": "^5.0.0"
+      },
+      "reason": "current stable compatible candidate; verify by install/check/build"
+    },
+    {
+      "name": "svelte",
+      "previous": "5.59.2",
+      "selected": "5.59.2",
+      "source": "https://registry.npmjs.org/svelte",
+      "engines": {
+        "node": ">=18"
+      },
+      "peerDependencies": {},
+      "reason": "current stable compatible candidate; verify by install/check/build"
+    },
+    {
+      "name": "svelte-check",
+      "previous": "4.7.8",
+      "selected": "4.7.8",
+      "source": "https://registry.npmjs.org/svelte-check",
+      "engines": {
+        "node": ">= 18.0.0"
+      },
+      "peerDependencies": {
+        "svelte": "^4.0.0 || ^5.0.0-next.0",
+        "typescript": "^5.0.0 || ^6.0.0"
+      },
+      "reason": "current stable compatible candidate; verify by install/check/build"
+    },
+    {
+      "name": "tailwind-variants",
+      "previous": "^3.3.0",
+      "selected": "4.1.0",
+      "source": "https://registry.npmjs.org/tailwind-variants",
+      "engines": {
+        "node": ">=16.9.x",
+        "pnpm": ">=7.x"
+      },
+      "peerDependencies": {},
+      "reason": "current stable compatible candidate; verify by install/check/build"
+    },
+    {
+      "name": "tailwindcss",
+      "previous": "4.3.5",
+      "selected": "4.3.5",
+      "source": "https://registry.npmjs.org/tailwindcss",
+      "engines": {},
+      "peerDependencies": {},
+      "reason": "current stable compatible candidate; verify by install/check/build"
+    },
+    {
+      "name": "tw-animate-css",
+      "previous": "^1.4.0",
+      "selected": "1.4.0",
+      "source": "https://registry.npmjs.org/tw-animate-css",
+      "engines": {},
+      "peerDependencies": {},
+      "reason": "current stable compatible candidate; verify by install/check/build"
+    },
+    {
+      "name": "typescript",
+      "previous": "6.0.3",
+      "selected": "6.0.3",
+      "source": "https://registry.npmjs.org/typescript",
+      "engines": {
+        "node": ">=14.17"
+      },
+      "peerDependencies": {},
+      "reason": "SvelteKit 3 requires JS compiler API from TypeScript 6"
+    },
+    {
+      "name": "vite",
+      "previous": "8.4.0",
+      "selected": "8.4.0",
+      "source": "https://registry.npmjs.org/vite",
+      "engines": {
+        "node": "^20.19.0 || >=22.12.0"
+      },
+      "peerDependencies": {
+        "tsx": "^4.8.1",
+        "jiti": ">=1.21.0",
+        "less": "^4.0.0",
+        "sass": "^1.70.0",
+        "yaml": "^2.4.2",
+        "stylus": ">=0.54.8",
+        "terser": "^5.16.0",
+        "esbuild": "^0.27.0 || ^0.28.0",
+        "sugarss": "^5.0.0",
+        "@types/node": "^20.19.0 || >=22.12.0",
+        "sass-embedded": "^1.70.0",
+        "@vitejs/devtools": "^0.7.1 || ^0.8.0"
+      },
+      "reason": "current stable compatible candidate; verify by install/check/build"
+    },
+    {
+      "name": "openapi-typescript",
+      "previous": "7.13.0",
+      "selected": "7.13.0",
+      "source": "https://registry.npmjs.org/openapi-typescript",
+      "engines": {},
+      "peerDependencies": {
+        "typescript": "^5.x"
+      },
+      "reason": "current stable compatible candidate; verify by install/check/build"
+    },
+    {
+      "name": "vitest",
+      "previous": "5.1.2",
+      "selected": "5.1.2",
+      "source": "https://registry.npmjs.org/vitest",
+      "engines": {
+        "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+      },
+      "peerDependencies": {
+        "vite": "^6.4.0 || ^7.0.0 || ^8.0.0",
+        "jsdom": "*",
+        "happy-dom": "*",
+        "@vitest/ui": "5.1.2",
+        "@types/node": "^22.0.0 || >=24.0.0",
+        "@edge-runtime/vm": "*",
+        "@opentelemetry/api": "^1.9.0",
+        "@vitest/coverage-v8": "5.1.2",
+        "@vitest/browser-preview": "5.1.2",
+        "@vitest/coverage-istanbul": "5.1.2",
+        "@vitest/browser-playwright": "5.1.2",
+        "@vitest/browser-webdriverio": "^5.0.0-beta.5 || >=5.0.0"
+      },
+      "reason": "current stable compatible candidate; verify by install/check/build"
+    },
+    {
+      "name": "@playwright/test",
+      "previous": "1.65.1",
+      "selected": "1.65.1",
+      "source": "https://registry.npmjs.org/@playwright/test",
+      "engines": {
+        "node": ">=20"
+      },
+      "peerDependencies": {},
+      "reason": "current stable compatible candidate; verify by install/check/build"
+    },
+    {
+      "name": "prettier",
+      "previous": "3.10.1",
+      "selected": "3.10.1",
+      "source": "https://registry.npmjs.org/prettier",
+      "engines": {
+        "node": ">=14"
+      },
+      "peerDependencies": {},
+      "reason": "current stable compatible candidate; verify by install/check/build"
+    },
+    {
+      "name": "prettier-plugin-svelte",
+      "previous": "4.2.0",
+      "selected": "4.2.0",
+      "source": "https://registry.npmjs.org/prettier-plugin-svelte",
+      "engines": {
+        "node": ">=20"
+      },
+      "peerDependencies": {
+        "svelte": "^5.0.0",
+        "prettier": "^3.0.0"
+      },
+      "reason": "current stable compatible candidate; verify by install/check/build"
+    },
+    {
+      "name": "zod",
+      "previous": "4.6.7",
+      "selected": "4.6.7",
+      "source": "https://registry.npmjs.org/zod",
+      "engines": {},
+      "peerDependencies": {},
+      "reason": "current stable compatible candidate; verify by install/check/build"
+    }
+  ]
+}

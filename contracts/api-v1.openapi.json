@@ -539,21 +539,21 @@
             "in": "query",
             "name": "search",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 160
             }
           },
           {
             "in": "query",
             "name": "status",
             "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "location_id",
-            "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "active",
+                "archived",
+                "all"
+              ],
+              "default": "active"
             }
           }
         ]
@@ -1033,21 +1033,8 @@
             "in": "query",
             "name": "search",
             "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "status",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "location_id",
-            "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 160
             }
           }
         ]
@@ -1395,14 +1382,22 @@
             "in": "query",
             "name": "search",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 160
             }
           },
           {
             "in": "query",
             "name": "status",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "normal",
+                "low",
+                "out",
+                "unknown",
+                "all"
+              ]
             }
           },
           {
@@ -1757,21 +1752,23 @@
             "in": "query",
             "name": "search",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 160
             }
           },
           {
             "in": "query",
             "name": "status",
             "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "location_id",
-            "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "online",
+                "stale",
+                "offline",
+                "fault",
+                "never_seen",
+                "all"
+              ]
             }
           }
         ]
@@ -2380,37 +2377,26 @@
           },
           {
             "in": "query",
-            "name": "device_id",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
             "name": "from",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
             }
           },
           {
             "in": "query",
             "name": "to",
             "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "state",
-            "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
             }
           },
           {
             "in": "query",
             "name": "search",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 160
             }
           }
         ]
@@ -2541,13 +2527,6 @@
           },
           {
             "in": "query",
-            "name": "product_id",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
             "name": "device_id",
             "schema": {
               "type": "string"
@@ -2557,28 +2536,24 @@
             "in": "query",
             "name": "from",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
             }
           },
           {
             "in": "query",
             "name": "to",
             "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "state",
-            "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
             }
           },
           {
             "in": "query",
             "name": "search",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 160
             }
           }
         ]
@@ -2709,13 +2684,6 @@
           },
           {
             "in": "query",
-            "name": "product_id",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
             "name": "device_id",
             "schema": {
               "type": "string"
@@ -2725,28 +2693,37 @@
             "in": "query",
             "name": "from",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
             }
           },
           {
             "in": "query",
             "name": "to",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
             }
           },
           {
             "in": "query",
             "name": "state",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "active",
+                "resolved",
+                "all"
+              ],
+              "default": "all"
             }
           },
           {
             "in": "query",
             "name": "search",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 160
             }
           }
         ]

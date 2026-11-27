@@ -11,3 +11,6 @@ htmlcov/
 node_modules/
 .svelte-kit/
 frontend/build/
+.tools/
+frontend/test-results/
+frontend/playwright-report/

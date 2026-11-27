@@ -27,7 +27,7 @@ All paths below use `/api/v1`. The OpenAPI is the exact wire schema. JSON reques
 | GET /me | viewer | Session (user, workspace ID, CSRF) |
 | GET /dashboard/overview | viewer | summary + bounded bins/alerts/movements/history in one consistent snapshot |
 | GET /products | viewer | Page Product; search name/SKU/category, status active/archived/all |
-| POST /products | admin | 201 Product; scoped unique SKU, positive unit mass |
+| POST /products | admin | 201 Product; scoped case-insensitive unique SKU, positive unit mass |
 | GET /products/{id} | viewer | Product with per-bin totals/freshness counts |
 | PATCH /products/{id} | admin | Product; If-Match quoted revision required; full ProductWrite body |
 | POST /products/{id}/archive | admin | Product; If-Match required, reject active assignment, preserve history |
@@ -47,7 +47,7 @@ All paths below use `/api/v1`. The OpenAPI is the exact wire schema. JSON reques
 | POST /alerts/{id}/acknowledge | operator | Alert; record actor/time once, no resolve or duplicate incident |
 | GET /settings | viewer | workspace locale/timezone and safe actual service states |
 
-The schema includes a superset of documented list filter names; backend must accept only the applicable names in this table. All filters combine AND. from/to are UTC ISO 8601 strings, inclusive from/exclusive to, ordered; max measurement/event range 31 days, default last 24 h. Invalid ranges fail 422. Overview bounds: up to 6 bins, 5 active alerts, 6 movements and at most 48 time-ordered real samples for the selected default bin over 24 h. Summary counts cover the workspace, not these limited arrays. Expose bounded aggregates later instead of loading all history. Detail history fetches `/measurements?bin_id=...` with explicit page size, gaps and null quantity preserved.
+The machine-readable schema declares applicable filters per endpoint, enum values for status/state and date-time formats for from/to. Product lists default to active products; alerts default to all states. Reject unsupported query names. All filters combine AND. from/to are UTC ISO 8601 strings, inclusive from/exclusive to, ordered; max measurement/event range 31 days, default last 24 h. Invalid ranges fail 422. Overview bounds: up to 6 bins, 5 active alerts, 6 movements and at most 48 time-ordered real samples for the selected default bin over 24 h. Summary counts cover the workspace, not these limited arrays. Expose bounded aggregates later instead of loading all history. Detail history fetches `/measurements?bin_id=...` with explicit page size, gaps and null quantity preserved.
 
 ## State and domain rules
 

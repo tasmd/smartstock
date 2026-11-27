@@ -1,0 +1,56 @@
+{
+	"name": "smartstock-frontend",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"imports": {
+		"#lib": "./src/lib/index.js",
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"preview": "vite preview",
+		"prepare": "svelte-kit sync",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"dev:preview": "node scripts/dev-preview.mjs",
+		"types:api": "openapi-typescript ../contracts/api-v1.openapi.json -o src/lib/api/schema.d.ts",
+		"test": "vitest run",
+		"test:e2e": "playwright test",
+		"format:check": "prettier --check .",
+		"format": "prettier --write ."
+	},
+	"devDependencies": {
+		"@fontsource-variable/inter": "5.3.0",
+		"@internationalized/date": "3.12.4",
+		"@lucide/svelte": "1.82.0",
+		"@sveltejs/adapter-node": "6.0.6",
+		"@sveltejs/kit": "3.4.1",
+		"@sveltejs/vite-plugin-svelte": "7.3.2",
+		"@tailwindcss/vite": "4.3.5",
+		"@types/node": "26.6.11",
+		"bits-ui": "2.22.0",
+		"cn": "0.5.2",
+		"shadcn-svelte": "1.8.2",
+		"svelte": "5.59.2",
+		"svelte-check": "4.7.8",
+		"tailwind-variants": "4.1.0",
+		"tailwindcss": "4.3.5",
+		"tw-animate-css": "1.4.0",
+		"typescript": "6.0.3",
+		"vite": "8.4.0",
+		"openapi-typescript": "7.13.0",
+		"vitest": "5.1.2",
+		"@playwright/test": "1.65.1",
+		"prettier": "3.10.1",
+		"prettier-plugin-svelte": "4.2.0"
+	},
+	"packageManager": "pnpm@12.23.0",
+	"engines": {
+		"node": ">=26.13.1 <27"
+	},
+	"dependencies": {
+		"zod": "4.6.7"
+	}
+}
