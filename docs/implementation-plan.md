@@ -6,7 +6,7 @@ User direction: default black/neutral shadcn-svelte styling, never Mist; local d
 |---|---|---|---|
 | Requirements | P0 root PRD/prompt, docs/PRD.md | remove old preset mandate; keep scope | complete |
 | G0 audit | P0 docs/repository-audit.md | inspect baseline before application edits; actual requirement matrix | complete |
-| G1a safe backend foundation | P0 backend/app, requirements inputs/hashed locks, env example, unit tests | credential verification, validated config, isolated application state, preserved health/envelope, honest readiness; frozen install and API regression tests | next |
+| G1a safe backend foundation | P0 backend/app, requirements inputs/hashed locks, env example, unit tests | credential verification, validated config, isolated application state, preserved health/envelope, honest readiness; frozen install and API regression tests | complete (G1a only; 26 tests pass) |
 | G2a measurement contract | P0 backend/app/domain, tests, docs/mqtt-contract.md | pure grams/gross/net/round-half-up/tolerance/stability, revision/topic identity checks and no invented data; unit tests T04-T06 portions | next |
 | G1b persistence and broker | P0 database migrations, backend repositories, Compose, broker ACL | actual PostgreSQL fresh/upgrade migration, scoped users/sessions/devices, authenticated broker, readiness; requires local services | blocked integration runtime |
 | G2b durable ingestion | P0 subscriber, simulator, transactional service | unique message identity + row locking + measurements/stock/ledger/incident atomicity, registered assignments, live liveness; T05-T12 with PostgreSQL/Mosquitto | depends G1b |

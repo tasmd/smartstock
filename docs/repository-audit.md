@@ -20,7 +20,7 @@ Local implementation branch: `feat/smartstock-completion`. Remote refs `main` an
 
 ## Baseline checks and prerequisites
 
-Windows, Python 3.12.10, Node 22.16.0, pnpm 10.23.0. Python is used in isolated `.venv`; host installations are unchanged. `python -m venv .venv` and `.venv/Scripts/python -m pip install -r backend/requirements.txt` passed. AST parsing passed for all four original Python files. No original automated unit suite exists. Docker, psql/postgres, Mosquitto and uv commands are unavailable; common Program Files locations contain no matching server installs. Broker, PostgreSQL, migration, container and browser integration are unrun, not failed software assertions. No production resources accessed.
+Windows, Python 3.12.10, Node 22.16.0, pnpm 10.23.0. Python is used in isolated `.venv`; host installations are unchanged. `python -m venv .venv` and `.venv/Scripts/python -m pip install -r backend/requirements.txt` passed. AST parsing passed for all four original Python files. An in-process ASGI baseline probe returned 200 for /health and 200 for tenant activation with an arbitrary Bearer token (audit-only tenant in a disposable process), confirming the authorization defect. OpenAPI route inspection showed only health/activation plus documentation routes. No original automated unit suite exists. Docker, psql/postgres, Mosquitto and uv commands are unavailable; common Program Files locations contain no matching server installs. Broker, PostgreSQL, migration, container and browser integration are unrun, not failed software assertions. No production resources accessed.
 
 ## Requirement status at baseline
 
