@@ -1,13 +1,3 @@
-# -*- coding: utf-8 -*-
-"""
-SmartStock — Benchmark de Latence Bout-en-Bout (Sprint 4)
-Responsable : Manadi Tasnime (IoT / MQTT)
-
-Objectif du contrat :
-Prouver que le retrait d'un objet génère une transmission MQTT et une
-réception en moins de 2 secondes (< 2000 ms) devant le jury.
-"""
-
 import sys
 import json
 import time
