@@ -1,13 +1,3 @@
-# -*- coding: utf-8 -*-
-"""
-SmartStock — Lanceur de Tests Automatisés IoT & Télémétrie MQTT
-Responsable : Manadi Tasnime (IoT / MQTT)
-
-Ce script exécute successivement :
-1. Le test de perte de paquets à haute fréquence (Sprint 2)
-2. Le benchmark de latence bout-en-bout temps réel (Sprint 4)
-"""
-
 import sys
 import subprocess
 
