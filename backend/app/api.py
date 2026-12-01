@@ -127,6 +127,12 @@ def install_api(app, settings, database):
             headers={"Retry-After": "60"} if status == 429 else None,
         )
 
+    def is_noyau_path(path: str) -> bool:
+        return (
+            path in ("/health", "/ready", "/config-schema")
+            or path.startswith("/tenant/")
+        )
+
     @app.exception_handler(Problem)
     async def problem(request, exc):
         return error(request, exc.status, exc.code, exc.message, exc.fields)
@@ -135,12 +141,27 @@ def install_api(app, settings, database):
     async def http_error(request, exc):
         if request.url.path.startswith("/api/v1"):
             return error(request, exc.status_code, "http_error", "Request could not be handled")
+        if is_noyau_path(request.url.path):
+            return JSONResponse(
+                status_code=exc.status_code,
+                content={"status": "error", "data": None, "error": str(exc.detail)},
+                headers=exc.headers,
+            )
         return JSONResponse(
             status_code=exc.status_code, content={"detail": exc.detail}, headers=exc.headers
         )
 
     @app.exception_handler(RequestValidationError)
     async def invalid(request, exc):
+        if is_noyau_path(request.url.path):
+            return JSONResponse(
+                status_code=422,
+                content={
+                    "status": "error",
+                    "data": None,
+                    "error": "Validation error: check headers or request payload",
+                },
+            )
         if not request.url.path.startswith("/api/v1"):
             return JSONResponse(
                 status_code=422,

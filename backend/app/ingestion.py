@@ -7,12 +7,21 @@ from decimal import Decimal
 from .domain.ingest import Current, transition
 from .domain.measurement import StabilityState, WeighingConfig, stock_condition
 from .domain.telemetry import AssignmentIdentity, parse_telemetry
+from .noyau import send_agent_event
 from .repository import Repository, connectivity
 
 CANONICAL = re.compile(
     r"^smartstock/v1/([A-Za-z0-9_-]{1,64})/devices/([A-Za-z0-9_-]{1,64})/telemetry$"
 )
 LEGACY = re.compile(r"^smartstock/([A-Za-z0-9_-]{1,64})/shelves/([A-Za-z0-9_-]{1,64})/weight$")
+
+
+def _noyau_severity(type_name: str, db_severity: str) -> str:
+    if db_severity == "critical":
+        return "critical"
+    if type_name in ("quality", "offline"):
+        return "high"
+    return "medium"
 
 
 def incident(repo, *, type, bin_id, device_id, active, severity="warning", message=""):
@@ -26,14 +35,26 @@ def incident(repo, *, type, bin_id, device_id, active, severity="warning", messa
     if not active:
         if row:
             repo.update("alerts", row["id"], {"state": "resolved", "resolved_at": repo.now})
-        return
+            return {
+                "event_type": f"{type}_resolved",
+                "severity": "info",
+                "data": {
+                    "bin_id": bin_id,
+                    "device_id": device_id,
+                    "message": message or "resolved",
+                },
+            }
+        return None
     title = {
         "stock": "Stock requires attention",
         "offline": "Device offline",
         "quality": "Measurement quality fault",
     }[type]
     if row:
+        changed = row["severity"] != severity or row["message"] != message
         repo.update("alerts", row["id"], {"severity": severity, "message": message})
+        if not changed:
+            return None
     else:
         repo.insert(
             "alerts",
@@ -47,14 +68,30 @@ def incident(repo, *, type, bin_id, device_id, active, severity="warning", messa
                 "opened_at": repo.now,
             },
         )
+    event_type = f"{type}_{message}" if type == "stock" and message in ("low", "out") else type
+    return {
+        "event_type": event_type,
+        "severity": _noyau_severity(type, severity),
+        "data": {"bin_id": bin_id, "device_id": device_id, "detail": message},
+    }
 
 
-def ingest(database, topic, payload, *, retained=False, now=None):
+def _fetch_noyau_key(conn, workspace: str) -> str | None:
+    sub = conn.execute(
+        "SELECT api_key FROM noyau_subscriptions WHERE workspace_id=%s AND active=true",
+        (workspace,),
+    ).fetchone()
+    return sub["api_key"] if sub else None
+
+
+def ingest(database, topic, payload, *, retained=False, now=None, noyau_url=None):
     now = now or datetime.now(UTC)
     match = CANONICAL.fullmatch(topic) or LEGACY.fullmatch(topic)
     if not match:
         raise ValueError("Unsupported telemetry topic")
     workspace, external_id = match.groups()
+    pending_webhooks = []
+    noyau_key = None
     with database.transaction() as conn:
         repo = Repository(conn, workspace, now)
         repo.lock()
@@ -120,7 +157,11 @@ def ingest(database, topic, payload, *, retained=False, now=None):
             },
         )
         repo.update("devices", device["id"], {"last_seen_at": now})
-        incident(repo, type="offline", bin_id=bin_row["id"], device_id=device["id"], active=False)
+        ev_offline = incident(
+            repo, type="offline", bin_id=bin_row["id"], device_id=device["id"], active=False
+        )
+        if ev_offline:
+            pending_webhooks.append(ev_offline)
         if result.advances:
             if not boot:
                 conn.execute(
@@ -151,7 +192,7 @@ def ingest(database, topic, payload, *, retained=False, now=None):
             repo.update("bins", bin_row["id"], values)
             repo.update("devices", device["id"], {"quality": result.quality})
             fault = result.quality not in ("valid", "unstable")
-            incident(
+            ev_quality = incident(
                 repo,
                 type="quality",
                 bin_id=bin_row["id"],
@@ -159,6 +200,8 @@ def ingest(database, topic, payload, *, retained=False, now=None):
                 active=fault,
                 message=result.quality,
             )
+            if ev_quality:
+                pending_webhooks.append(ev_quality)
             if result.changed:
                 kind = result.kind
                 if kind == "baseline":
@@ -184,7 +227,7 @@ def ingest(database, topic, payload, *, retained=False, now=None):
                     },
                 )
                 condition = stock_condition(state.accepted, assignment["minimum"])
-                incident(
+                ev_stock = incident(
                     repo,
                     type="stock",
                     bin_id=bin_row["id"],
@@ -193,15 +236,35 @@ def ingest(database, topic, payload, *, retained=False, now=None):
                     severity="critical" if condition == "out" else "warning",
                     message=condition,
                 )
+                if ev_stock:
+                    ev_stock["data"].update(
+                        {
+                            "quantity": state.accepted,
+                            "minimum": assignment["minimum"],
+                            "device_external_id": external_id,
+                        }
+                    )
+                    pending_webhooks.append(ev_stock)
         conn.execute("""UPDATE worker_status SET last_ingest_at=%s WHERE id='mqtt'""", (now,))
-        return "accepted" if result.advances else "late"
+        if noyau_url and pending_webhooks:
+            noyau_key = _fetch_noyau_key(conn, workspace)
+        outcome = "accepted" if result.advances else "late"
+
+    if noyau_url and noyau_key:
+        for ev in pending_webhooks:
+            send_agent_event(
+                noyau_url, workspace, noyau_key, ev["event_type"], ev["severity"], ev["data"]
+            )
+    return outcome
 
 
-def sweep(database, now=None):
+def sweep(database, now=None, noyau_url=None):
     now = now or datetime.now(UTC)
     with database.transaction() as conn:
         workspaces = conn.execute("SELECT id FROM workspaces ORDER BY id").fetchall()
     for workspace in workspaces:
+        pending_webhooks = []
+        noyau_key = None
         with database.transaction() as conn:
             repo = Repository(conn, workspace["id"], now)
             repo.lock()
@@ -214,11 +277,25 @@ def sweep(database, now=None):
                 if not assigned:
                     continue
                 # A never-seen registered device is unknown, not a fabricated lost contact.
-                incident(
+                ev = incident(
                     repo,
                     type="offline",
                     bin_id=assigned["bin_id"],
                     device_id=device["id"],
                     active=connectivity(device, now) == "offline",
                     message="No recent telemetry",
+                )
+                if ev:
+                    pending_webhooks.append(ev)
+            if noyau_url and pending_webhooks:
+                noyau_key = _fetch_noyau_key(conn, workspace["id"])
+        if noyau_url and noyau_key:
+            for ev in pending_webhooks:
+                send_agent_event(
+                    noyau_url,
+                    workspace["id"],
+                    noyau_key,
+                    ev["event_type"],
+                    ev["severity"],
+                    ev["data"],
                 )

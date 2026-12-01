@@ -17,8 +17,8 @@ LOG = logging.getLogger("smartstock.worker")
 
 
 class Worker:
-    def __init__(self, database, client):
-        self.database, self.client = database, client
+    def __init__(self, database, client, *, noyau_url=None):
+        self.database, self.client, self.noyau_url = database, client, noyau_url
         self.connected = False
         self.retry = False
         client.on_connect = self.on_connect
@@ -52,7 +52,13 @@ class Worker:
             LOG.warning("Dropped telemetry without required QoS 1")
             return
         try:
-            outcome = ingest(self.database, message.topic, message.payload, retained=message.retain)
+            outcome = ingest(
+                self.database,
+                message.topic,
+                message.payload,
+                retained=message.retain,
+                noyau_url=self.noyau_url,
+            )
             LOG.info("Telemetry result: %s", outcome)
         except ValueError:
             # Invalid poison messages are deliberately dropped, not retried indefinitely.
@@ -78,12 +84,13 @@ class Worker:
 
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    app_settings = Settings.from_env()
     settings = BrokerSettings.from_env()
-    database = Database(Settings.from_env().database_url)
+    database = Database(app_settings.database_url)
     client = settings.client(
         os.getenv("SMARTSTOCK_MQTT_CLIENT_ID", "smartstock-ingestion"), durable=True
     )
-    worker = Worker(database, client)
+    worker = Worker(database, client, noyau_url=app_settings.noyau_url)
     stop = threading.Event()
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: stop.set())
@@ -97,7 +104,7 @@ def main():
                     if client.loop(timeout=1) != mqtt.MQTT_ERR_SUCCESS:
                         break
                     if time.monotonic() - last_maintenance >= 5:
-                        sweep(database)
+                        sweep(database, noyau_url=app_settings.noyau_url)
                         worker.heartbeat()
                         last_maintenance = time.monotonic()
                     if worker.connected:

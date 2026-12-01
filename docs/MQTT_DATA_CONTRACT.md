@@ -1,91 +1,67 @@
-# 📡 Contrat de Données MQTT — Payload de Télémétrie SmartStock
+# 📡 Contrat de Données MQTT — Payload de Télémétrie SmartStock (Version Unifiée)
 
-Ce document constitue la **spécification technique officielle** du message JSON transmis par le microcontrôleur ESP32 (ou le simulateur Python) vers le Broker MQTT Mosquitto.
+Ce document unifie la spécification MQTT pour le microcontrôleur **ESP32 + FSR402**, le simulateur (`simulator/producer.py`), et le worker d'ingestion PostgreSQL (`backend/app/worker.py`). Voir aussi [mqtt-contract.md](mqtt-contract.md) pour les règles de validation avancées.
 
 ---
 
-## 1. Structure du Topic MQTT
+## 1. Topics MQTT Supportés (Multi-Tenant)
 
-Pour respecter l'exigence d'**isolation stricte multi-tenant** du Noyau SaaS, le topic MQTT doit obligatoirement inclure l'identifiant de l'entreprise (`tenant_id`) :
+Le worker (`backend/app/worker.py`) écoute en **QoS 1** les deux formats suivants, isolés par `tenant_id` :
 
-```text
-smartstock/{tenant_id}/shelves/{capteur_id}/weight
+1. **Format Canonique v1 (Recommandé pour ESP32 & Simulateur) :**
+   ```text
+   smartstock/v1/{tenant_id}/devices/{device_id}/telemetry
+   ```
+2. **Format Legacy Adapté (Rétrocompatible) :**
+   ```text
+   smartstock/{tenant_id}/shelves/{capteur_id}/weight
+   ```
+
+---
+
+## 2. Payloads JSON Validés par `backend/app/domain/telemetry.py`
+
+### Option A — Payload Canonique v1
+```json
+{
+  "schema_version": 1,
+  "tenant_id": "company_alpha",
+  "device_id": "SHELF-ESP32-01",
+  "boot_id": "esp32-boot-001",
+  "sequence": 42,
+  "measured_at": "2026-12-01T14:00:00Z",
+  "weight_basis": "gross",
+  "gross_weight_g": 520.5,
+  "calibration_revision": 1,
+  "assignment_revision": 1,
+  "status": "ok"
+}
 ```
 
-### Exemple réel :
-* `smartstock/company_alpha/shelves/SHELF-ESP32-01/weight`
-
----
-
-## 2. Exemple Concret du Payload JSON
-
+### Option B — Payload Legacy Adapté
 ```json
 {
   "capteur_id": "SHELF-ESP32-01",
   "tenant_id": "company_alpha",
+  "boot_id": "esp32-boot-001",
+  "sequence": 42,
   "poids_brut": 520.5,
   "poids_net": 420.5,
   "tare": 100.0,
   "unite": "g",
-  "adc_raw": 2180,
+  "calibration_revision": 1,
+  "assignment_revision": 1,
   "status": "ok",
-  "timestamp": "2026-11-23T21:15:30Z"
+  "timestamp": "2026-12-01T14:00:00Z"
 }
 ```
 
 ---
 
-## 3. Dictionnaire Détaillé des Données
+## 3. Règles Obligatoires pour l'ESP32 (Yassine) & Broker Mosquitto
 
-| Champ | Type | Obligatoire | Description & Règle Métier | Exemple |
-| :--- | :---: | :---: | :--- | :--- |
-| **`capteur_id`** | `string` | **Oui** | Identifiant unique de l'étagère ou du nœud ESP32. | `"SHELF-ESP32-01"` |
-| **`tenant_id`** | `string` | **Oui** | Identifiant de l'entreprise cliente (multi-tenant). | `"company_alpha"` |
-| **`poids_brut`** | `float` | **Oui** | Poids total mesuré sur le capteur FSR402 (arrondi à 0.1g). | `520.5` |
-| **`poids_net`** | `float` | **Oui** | Poids des articles seuls : `poids_brut - tare`. | `420.5` |
-| **`tare`** | `float` | Non | Poids du bac/contenant vide (valeur de tare active). | `100.0` |
-| **`unite`** | `string` | **Oui** | Unité de mesure (par défaut `"g"` pour grammes). | `"g"` |
-| **`adc_raw`** | `integer` | Non | Valeur brute lue sur l'ADC 12-bits de l'ESP32 (0 à 4095). | `2180` |
-| **`status`** | `string` | **Oui** | État opérationnel du nœud matériel (voir section 4). | `"ok"` |
-| **`timestamp`** | `string` | **Oui** | Horodatage au format standard ISO 8601 (en UTC). | `"2026-11-23T21:15:30Z"` |
-
----
-
-## 4. Valeurs Autorisées pour le Statut (`status`)
-
-* **`"ok"`** : Mesure valide et stable.
-* **`"tare_in_progress"`** : Réinitialisation de la tare en cours.
-* **`"sensor_error"`** : Défaillance de lecture du capteur FSR402 (valeur aberrante).
-* **`"overload"`** : Poids dépassant la limite maximale du FSR402 (> 10 kg).
-* **`"simulated"`** : Donnée émise par le simulateur Python (environnement de test).
-
----
-
-## 5. Modèle Pydantic pour l'Équipe Backend (FastAPI)
-
-Alicia peut importer directement ce modèle Pydantic dans l'API FastAPI pour valider automatiquement les messages :
-
-```python
-from datetime import datetime
-from enum import Enum
-from typing import Optional
-from pydantic import BaseModel, Field
-
-class SensorStatus(str, Enum):
-    OK = "ok"
-    TARE = "tare_in_progress"
-    ERROR = "sensor_error"
-    OVERLOAD = "overload"
-    SIMULATED = "simulated"
-
-class TelemetryPayload(BaseModel):
-    capteur_id: str = Field(..., example="SHELF-ESP32-01")
-    tenant_id: str = Field(..., example="company_alpha")
-    poids_brut: float = Field(..., ge=0, description="Poids mesuré en grammes")
-    poids_net: float = Field(..., description="Poids net après déduction de la tare")
-    tare: Optional[float] = Field(default=0.0, description="Poids du bac vide")
-    unite: str = Field(default="g")
-    adc_raw: Optional[int] = Field(default=None, ge=0, le=4095)
-    status: SensorStatus = Field(default=SensorStatus.OK)
-    timestamp: datetime = Field(..., description="Horodatage ISO 8601 UTC")
-```
+1. **Identité de message anti-doublon :** Chaque démarrage de l'ESP32 génère un `boot_id` unique et incrémente `sequence` (`0, 1, 2, ...`).
+2. **Synchronisation NTP :** `measured_at` / `timestamp` doit être au format **ISO 8601 UTC** avec fuseau (`Z` ou `+00:00`) et ne pas dépasser l'heure serveur de plus de 30 secondes.
+3. **Révisions de configuration :** `calibration_revision` et `assignment_revision` (entiers $\ge 1$) doivent correspondre à la configuration active dans PostgreSQL.
+4. **Authentification Mosquitto :** Le broker (`mosquitto.conf`) exige un nom d'utilisateur et mot de passe (`SMARTSTOCK_MQTT_USERNAME` / `SMARTSTOCK_MQTT_PASSWORD`) générés via `scripts/mqtt_acl.py` et `mosquitto_passwd`.
+5. **Exposition réseau labo :** Pour connecter un ESP32 réel sur Wi-Fi local, définir `SMARTSTOCK_MQTT_BIND=0.0.0.0` dans `.env`.

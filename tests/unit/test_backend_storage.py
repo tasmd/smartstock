@@ -52,10 +52,10 @@ def test_migrator_applies_once_and_rejects_changed_history():
 
     db = MigrationDB()
     db.migrate()
-    assert len(db.applied) == 2
+    assert len(db.applied) == 3
     count = db.statements.count("SELECT pg_advisory_xact_lock(1937007475)")
     db.migrate()
-    assert len(db.applied) == 2
+    assert len(db.applied) == 3
     assert db.statements.count("SELECT pg_advisory_xact_lock(1937007475)") == count + 1
     assert sum("CREATE TABLE workspaces" in sql for sql in db.statements) == 1
     db.applied["001_initial.sql"]["checksum"] = "changed"

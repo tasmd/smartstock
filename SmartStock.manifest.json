@@ -1,9 +1,8 @@
-
 {
   "slug": "smartstock",
   "name": "SmartStock",
   "version": "1.0.0",
-  "description": "Agent IoT de gestion de stock par pesée automatique. Il utilise des cellules de charge connectées à un ESP32 pour mesurer le poids des produits, estimer les quantités disponibles, historiser les mesures et détecter les niveaux de stock bas afin de générer des alertes.",
+  "description": "Agent IoT de gestion de stock par pesée automatique réelle. Il utilise un capteur de force FSR402 connecté à un ESP32 (ADC 12-bits + pont diviseur 10 kΩ) pour mesurer le poids des produits, estimer les quantités disponibles, historiser les mesures et générer des alertes vers le Noyau.",
   "filiere": "iot",
   "category": "gestion_stock",
   "developer": {
@@ -28,5 +27,3 @@
   "produces": [],
   "consumes": []
 }
-
-
