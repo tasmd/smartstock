@@ -68,6 +68,16 @@ def test_config_schema_uses_standard_envelope():
     assert {"device_id", "tare_g", "unit_mass_g", "minimum"} <= set(props)
 
 
+def test_settings_from_env_defaults_to_noyau_mode_without_admin_token(monkeypatch):
+    monkeypatch.delenv("SMARTSTOCK_ADMIN_TOKEN", raising=False)
+    monkeypatch.delenv("SMARTSTOCK_NOYAU_URL", raising=False)
+    monkeypatch.delenv("NOYAU_URL", raising=False)
+    settings = Settings.from_env()
+    assert settings.noyau_url == "http://localhost:8000"
+    monkeypatch.setenv("NOYAU_URL", "http://host.docker.internal:8000")
+    assert Settings.from_env().noyau_url == "http://host.docker.internal:8000"
+
+
 @pytest.mark.parametrize(
     "method,path,headers,json_body",
     [

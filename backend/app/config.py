@@ -53,11 +53,16 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> "Settings":
+        admin_token = os.getenv("SMARTSTOCK_ADMIN_TOKEN") or None
+        noyau_url = os.getenv("SMARTSTOCK_NOYAU_URL") or os.getenv("NOYAU_URL") or None
+        if admin_token is None and noyau_url is None:
+            # Match teacher's agent-exemple/main.py zero-config default.
+            noyau_url = "http://localhost:8000"
         return cls(
-            admin_token=os.getenv("SMARTSTOCK_ADMIN_TOKEN") or None,
+            admin_token=admin_token,
             database_url=os.getenv("SMARTSTOCK_DATABASE_URL") or None,
             allowed_origin=os.getenv("SMARTSTOCK_ALLOWED_ORIGIN", "http://127.0.0.1:5173"),
             secure_cookie=os.getenv("SMARTSTOCK_SECURE_COOKIE", "1") != "0",
             session_hours=int(os.getenv("SMARTSTOCK_SESSION_HOURS", "12")),
-            noyau_url=os.getenv("SMARTSTOCK_NOYAU_URL") or None,
+            noyau_url=noyau_url,
         )
